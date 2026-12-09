@@ -1317,6 +1317,30 @@ class MainActivity : Activity() {
                 lower == "back" -> doAccessibility("back")
                 lower == "home" -> doAccessibility("home")
                 lower == "recent" || lower == "recent apps" -> doAccessibility("recent")
+                lower.contains("screen e ki") || lower.contains("screen poro") -> {
+                    val svc = ControlService.instance
+                    if (svc == null) "Accessibility off ache boss."
+                    else "Screen e ache: " + svc.screenText().take(300)
+                }
+                lower.contains("likho") -> {
+                    val svc = ControlService.instance
+                    val text = lower.substringAfter("likho").trim()
+                    if (svc == null) "Accessibility off ache boss."
+                    else if (text.isEmpty()) "Ki likhbo bolo boss."
+                    else if (svc.typeText(text)) "Likhe dilam: " + text
+                    else "Likhar jayga pelam na, age search box e chap deo."
+                }
+                lower.contains("chap de") || lower.contains("click") ||
+                lower.contains("tap koro") -> {
+                    val svc = ControlService.instance
+                    val target = lower.replace("chap de", "").replace("click koro", "")
+                        .replace("click", "").replace("tap koro", "")
+                        .replace(" te", "").replace(" e", "").trim()
+                    if (svc == null) "Accessibility off ache boss."
+                    else if (target.isEmpty()) "Kothay chap dibo bolo boss."
+                    else if (svc.tapText(target)) target + " e chap dilam boss."
+                    else target + " screen e khuje pelam na boss."
+                }
                 else -> tryOpenNamedApp(lower)
             }
         } catch (e: Exception) {

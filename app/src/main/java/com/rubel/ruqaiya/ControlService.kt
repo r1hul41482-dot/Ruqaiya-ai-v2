@@ -4,6 +4,9 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.graphics.Rect
+import android.os.Bundle
 
 /**
  * Ruqaiya AI — safe accessibility helper.
@@ -54,6 +57,65 @@ class ControlService : AccessibilityService() {
         } catch (e: Exception) {
             false
         }
+    }
+
+    private fun findNode(node: AccessibilityNodeInfo?, target: String): AccessibilityNodeInfo? {
+        if (node == null) return null
+        val txt = ((node.text?.toString() ?: "") + " " +
+            (node.contentDescription?.toString() ?: "")).lowercase()
+        if (txt.contains(target)) return node
+        for (i in 0 until node.childCount) {
+            val hit = findNode(node.getChild(i), target)
+            if (hit != null) return hit
+        }
+        return null
+    }
+
+    fun tapText(target: String): Boolean {
+        return try {
+            var node = findNode(rootInActiveWindow, target.lowercase()) ?: return false
+            var tries = 0
+            while (!node.isClickable && node.parent != null && tries < 5) {
+                node = node.parent; tries++
+            }
+            if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+            val r = Rect(); node.getBoundsInScreen(r)
+            val path = Path()
+            path.moveTo(r.centerX().toFloat(), r.centerY().toFloat())
+            val stroke = GestureDescription.StrokeDescription(path, 0, 80)
+            dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
+        } catch (_: Exception) { false }
+    }
+
+    private fun findEditable(node: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+        if (node == null) return null
+        if (node.isEditable && !node.isPassword) return node
+        for (i in 0 until node.childCount) {
+            val hit = findEditable(node.getChild(i))
+            if (hit != null) return hit
+        }
+        return null
+    }
+
+    fun typeText(text: String): Boolean {
+        return try {
+            val node = findEditable(rootInActiveWindow) ?: return false
+            node.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+            val args = Bundle()
+            args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+            node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        } catch (_: Exception) { false }
+    }
+
+    fun screenText(): String {
+        val out = StringBuilder()
+        fun walk(node: AccessibilityNodeInfo?) {
+            if (node == null || out.length > 400) return
+            val t = node.text?.toString()?.trim()
+            if (!t.isNullOrEmpty() && !node.isPassword) out.append(t).append(". ")
+            for (i in 0 until node.childCount) walk(node.getChild(i))
+        }
+        return try { walk(rootInActiveWindow); out.toString() } catch (_: Exception) { "" }
     }
 
     private fun swipe(up: Boolean): Boolean {
