@@ -19,6 +19,12 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.TextView
+import android.os.Bundle
+import android.speech.RecognitionListener as SRListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.media.ToneGenerator
+import android.media.AudioManager
 
 class WakeService : Service(), RecognitionListener {
     private var speech: SpeechService? = null
@@ -124,6 +130,45 @@ class WakeService : Service(), RecognitionListener {
         orb = null
     }
 
+    private fun listenCommand() {
+        try {
+            val sr = SpeechRecognizer.createSpeechRecognizer(this)
+            sr.setRecognitionListener(object : SRListener {
+                override fun onReadyForSpeech(p: Bundle?) { orb?.text = "..." }
+                override fun onBeginningOfSpeech() {}
+                override fun onRmsChanged(r: Float) {}
+                override fun onBufferReceived(b: ByteArray?) {}
+                override fun onEndOfSpeech() {}
+                override fun onError(e: Int) {
+                    try { sr.destroy() } catch (_: Exception) {}
+                    orb?.text = "R"
+                }
+                override fun onResults(res: Bundle?) {
+                    val said = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull()?.trim() ?: ""
+                    try { sr.destroy() } catch (_: Exception) {}
+                    orb?.text = "R"
+                    if (said.isNotEmpty()) {
+                        val i = Intent(this@WakeService, MainActivity::class.java)
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        i.putExtra("command", said)
+                        startActivity(i)
+                    }
+                }
+                override fun onPartialResults(p: Bundle?) {}
+                override fun onEvent(t: Int, p: Bundle?) {}
+            })
+            val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD")
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "bn-BD")
+            i.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            sr.startListening(i)
+        } catch (_: Exception) {}
+    }
+
     private fun startListening() {
         try {
             val dir = File(filesDir, "vosk-model-small-en-us-0.15")
@@ -140,11 +185,13 @@ class WakeService : Service(), RecognitionListener {
         if (text.contains("devil") || text.contains("rookie") || text.contains("ruqaiya")) {
             waking = true
             try { speech?.stop() } catch (_: Exception) {}
-            handler.post { showOrb() }
-            val i = Intent(this, MainActivity::class.java)
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            i.putExtra("wake", true)
-            startActivity(i)
+            handler.post {
+                showOrb()
+                orb?.text = "Ji"
+                try { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
+                    .startTone(ToneGenerator.TONE_PROP_BEEP, 200) } catch (_: Exception) {}
+                handler.postDelayed({ listenCommand() }, 700)
+            }
             handler.postDelayed({ waking = false; hideOrb(); Thread { startListening() }.start() }, 25000)
         }
     }

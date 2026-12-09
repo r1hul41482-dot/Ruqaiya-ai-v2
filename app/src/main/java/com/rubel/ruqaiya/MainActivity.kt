@@ -196,6 +196,13 @@ class MainActivity : Activity() {
         super.onResume()
         try { refreshPermissions() } catch (_: Exception) {}
         try {
+            val cmd = intent?.getStringExtra("command")
+            if (!cmd.isNullOrEmpty()) {
+                intent.removeExtra("command")
+                showScreen("chat")
+                handleLiveInput(cmd)
+                ui.postDelayed({ try { moveTaskToBack(true) } catch (_: Exception) {} }, 1200)
+            }
             if (intent?.getBooleanExtra("wake", false) == true) {
                 intent.removeExtra("wake")
                 showScreen("chat")
