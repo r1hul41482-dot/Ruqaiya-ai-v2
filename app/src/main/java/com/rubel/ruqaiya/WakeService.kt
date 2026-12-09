@@ -36,7 +36,6 @@ class WakeService : Service(), RecognitionListener {
             stopSelf(); return START_NOT_STICKY
         }
         startForegroundNotif()
-        handler.post { showOrb() }
         Thread { startListening() }.start()
         return START_STICKY
     }
@@ -130,7 +129,7 @@ class WakeService : Service(), RecognitionListener {
             val dir = File(filesDir, "vosk-model-small-en-us-0.15")
             if (!dir.exists()) { stopSelf(); return }
             if (model == null) model = Model(dir.absolutePath)
-            val rec = Recognizer(model, 16000.0f, "[\"hey ruqaiya\", \"okay ruqaiya\", \"hello ruqaiya\", \"ruqaiya\", \"[unk]\"]")
+            val rec = Recognizer(model, 16000.0f, "[\"hey devil\", \"devil\", \"hey rookie\", \"okay rookie\", \"rookie\", \"[unk]\"]")
             speech = SpeechService(rec, 16000.0f)
             speech?.startListening(this)
         } catch (_: Exception) {}
@@ -138,14 +137,15 @@ class WakeService : Service(), RecognitionListener {
 
     private fun checkWake(text: String) {
         if (waking) return
-        if (text.contains("ruqaiya") || text.contains("rukaiya") || text.contains("ruqaya")) {
+        if (text.contains("devil") || text.contains("rookie") || text.contains("ruqaiya")) {
             waking = true
             try { speech?.stop() } catch (_: Exception) {}
+            handler.post { showOrb() }
             val i = Intent(this, MainActivity::class.java)
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             i.putExtra("wake", true)
             startActivity(i)
-            handler.postDelayed({ waking = false; Thread { startListening() }.start() }, 25000)
+            handler.postDelayed({ waking = false; hideOrb(); Thread { startListening() }.start() }, 25000)
         }
     }
 
