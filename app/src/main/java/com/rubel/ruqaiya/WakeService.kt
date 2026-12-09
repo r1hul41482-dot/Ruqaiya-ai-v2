@@ -19,6 +19,9 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.TextView
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.widget.LinearLayout
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -40,6 +43,19 @@ class WakeService : Service(), RecognitionListener {
     private var panelText: TextView? = null
     private var panelMic: TextView? = null
     private var tts2: TextToSpeech? = null
+    private val replyReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: Intent?) {
+            val reply = i?.getStringExtra("reply") ?: return
+            handler.post {
+                if (panel == null) showPanel()
+                panelText?.textSize = 17f
+                panelText?.text = reply
+                panelMic?.text = "✕"
+                panelMic?.setOnClickListener { hidePanel() }
+                handler.postDelayed({ hidePanel() }, 10000)
+            }
+        }
+    }
     private var wm: WindowManager? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -50,6 +66,12 @@ class WakeService : Service(), RecognitionListener {
             stopSelf(); return START_NOT_STICKY
         }
         startForegroundNotif()
+        try {
+            val f = IntentFilter("com.rubel.ruqaiya.PANEL_REPLY")
+            if (Build.VERSION.SDK_INT >= 33)
+                registerReceiver(replyReceiver, f, Context.RECEIVER_NOT_EXPORTED)
+            else registerReceiver(replyReceiver, f)
+        } catch (_: Exception) {}
         Thread { startListening() }.start()
         return START_STICKY
     }
@@ -241,7 +263,7 @@ class WakeService : Service(), RecognitionListener {
                         ?.firstOrNull()?.trim() ?: ""
                     try { sr.destroy() } catch (_: Exception) {}
                     panelText?.text = said
-                    handler.postDelayed({ hidePanel() }, 1400)
+                    panelText?.text = said + "\n..."; handler.postDelayed({ if (panelMic?.text != "✕") hidePanel() }, 12000)
                     if (said.isNotEmpty()) {
                         val i = Intent(this@WakeService, MainActivity::class.java)
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)

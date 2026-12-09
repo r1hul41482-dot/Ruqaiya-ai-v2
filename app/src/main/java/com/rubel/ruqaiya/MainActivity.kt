@@ -114,6 +114,7 @@ class MainActivity : Activity() {
     // live voice
     private var recognizer: SpeechRecognizer? = null
     private var liveVoiceOn = false
+    private var panelMode = false
     private var listening = false
     private var voiceRetry = 0
     private var speaking = false
@@ -199,6 +200,7 @@ class MainActivity : Activity() {
             val cmd = intent?.getStringExtra("command")
             if (!cmd.isNullOrEmpty()) {
                 intent.removeExtra("command")
+                panelMode = true
                 try {
                     val lp = window.attributes
                     lp.alpha = 0f
@@ -1480,6 +1482,14 @@ class MainActivity : Activity() {
     }
 
     private fun speak(text: String) {
+        if (panelMode) {
+            try {
+                val b = Intent("com.rubel.ruqaiya.PANEL_REPLY")
+                b.setPackage(packageName)
+                b.putExtra("reply", text)
+                sendBroadcast(b)
+            } catch (_: Exception) {}
+        }
         if (!ttsReady) { toast("Ei phone e voice output support kore na."); return }
         try {
             utteranceSeq++
