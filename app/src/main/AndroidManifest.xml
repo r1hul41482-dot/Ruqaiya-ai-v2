@@ -82,6 +82,10 @@
                 android:resource="@xml/accessibility_config" />
         </service>
 
+            <service
+            android:name=".WakeService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
     </application>
 
 </manifest>
