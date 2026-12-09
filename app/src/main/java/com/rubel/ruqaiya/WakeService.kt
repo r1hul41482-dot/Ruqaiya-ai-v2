@@ -54,7 +54,7 @@ class WakeService : Service(), RecognitionListener {
             val dir = File(filesDir, "vosk-model-small-en-us-0.15")
             if (!dir.exists()) { stopSelf(); return }
             if (model == null) model = Model(dir.absolutePath)
-            val rec = Recognizer(model, 16000.0f, "[\"hey ruqaiya\", \"ruqaiya\", \"[unk]\"]")
+            val rec = Recognizer(model, 16000.0f, "[\"hey ruqaiya\", \"okay ruqaiya\", \"hello ruqaiya\", \"ruqaiya\", \"[unk]\"]")
             speech = SpeechService(rec, 16000.0f)
             speech?.startListening(this)
         } catch (_: Exception) {}
@@ -62,7 +62,7 @@ class WakeService : Service(), RecognitionListener {
 
     private fun checkWake(text: String) {
         if (waking) return
-        if (text.contains("ruqaiya")) {
+        if (text.contains("ruqaiya") || text.contains("rukaiya") || text.contains("ruqaya")) {
             waking = true
             try { speech?.stop() } catch (_: Exception) {}
             val i = Intent(this, MainActivity::class.java)

@@ -200,8 +200,9 @@ class MainActivity : Activity() {
                 intent.removeExtra("wake")
                 showScreen("chat")
                 toast("Ji boss, shunchi!")
+                try { speak("Ji boss, shunchi") } catch (_: Exception) {}
                 liveVoiceOn = true
-                ui.postDelayed({ try { startListeningInternal() } catch (_: Exception) {} }, 900)
+                ui.postDelayed({ try { startListeningInternal() } catch (_: Exception) {} }, 1800)
             }
         } catch (_: Exception) {}
     }
