@@ -114,6 +114,8 @@ class MainActivity : Activity() {
     // live voice
     private var recognizer: SpeechRecognizer? = null
     private var liveVoiceOn = false
+    private var listening = false
+    private var voiceRetry = 0
     private var speaking = false
     private var permissionDialogOpen = false
     private var pendingLiveAfterPerm = false
@@ -1335,12 +1337,12 @@ class MainActivity : Activity() {
                             override fun onStart(utteranceId: String?) {}
                             override fun onDone(utteranceId: String?) {
                                 speaking = false
-                                if (liveVoiceOn) ui.postDelayed({ startListeningInternal() }, 250)
+                                if (liveVoiceOn) ui.postDelayed({ startListeningInternal() }, 1200)
                             }
                             @Deprecated("Deprecated in Java")
                             override fun onError(utteranceId: String?) {
                                 speaking = false
-                                if (liveVoiceOn) ui.postDelayed({ startListeningInternal() }, 400)
+                                if (liveVoiceOn) ui.postDelayed({ startListeningInternal() }, 1500)
                             }
                         })
                     } catch (_: Exception) {}
@@ -1459,6 +1461,8 @@ class MainActivity : Activity() {
     private fun stopLiveVoice() {
         try {
             liveVoiceOn = false
+            listening = false
+            voiceRetry = 0
             stopSpeaking()
             try { recognizer?.cancel() } catch (_: Exception) {}
             try { recognizer?.stopListening() } catch (_: Exception) {}
@@ -1467,20 +1471,24 @@ class MainActivity : Activity() {
     }
 
     private fun startListeningInternal() {
-        if (!liveVoiceOn) return
+        if (!liveVoiceOn || listening || speaking) return
         try {
-            if (speaking) return
+            listening = true
             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD")
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "bn-BD")
             i.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
-            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L)
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1800L)
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L)
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
             recognizer?.startListening(i)
         } catch (e: Exception) {
-            ui.postDelayed({ startListeningInternal() }, 1000)
+            listening = false
+            ui.postDelayed({ startListeningInternal() }, 2000)
         }
     }
 
@@ -1493,19 +1501,29 @@ class MainActivity : Activity() {
             override fun onEndOfSpeech() {}
 
             override fun onError(error: Int) {
-                if (!liveVoiceOn) return
-                // NO_MATCH / SPEECH_TIMEOUT / NETWORK / BUSY -> just restart
-                ui.postDelayed({ startListeningInternal() }, 1000)
+                listening = false
+                if (!liveVoiceOn || speaking) return
+                voiceRetry++
+                if (voiceRetry >= 3) {
+                    toast("Kichu shunlam na boss, Live Voice off korlam. Abar tap koro.")
+                    stopLiveVoice()
+                    return
+                }
+                ui.postDelayed({ startListeningInternal() }, 1800L + voiceRetry * 700L)
             }
 
             override fun onResults(results: Bundle?) {
+                listening = false
                 if (!liveVoiceOn) return
                 val list = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 val said = list?.firstOrNull()?.trim() ?: ""
                 if (said.isEmpty()) {
-                    ui.postDelayed({ startListeningInternal() }, 800)
+                    voiceRetry++
+                    if (voiceRetry >= 3) { stopLiveVoice(); return }
+                    ui.postDelayed({ startListeningInternal() }, 1800)
                     return
                 }
+                voiceRetry = 0
                 handleLiveInput(said)
             }
 
