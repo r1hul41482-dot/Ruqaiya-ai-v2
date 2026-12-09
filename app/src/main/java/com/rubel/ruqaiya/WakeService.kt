@@ -38,6 +38,7 @@ class WakeService : Service(), RecognitionListener {
     private var model: Model? = null
     private val handler = Handler(Looper.getMainLooper())
     private var waking = false
+    private var sessionOn = false
     private var orb: TextView? = null
     private var panel: LinearLayout? = null
     private var panelText: TextView? = null
@@ -50,9 +51,12 @@ class WakeService : Service(), RecognitionListener {
                 if (panel == null) showPanel(false)
                 panelText?.textSize = 17f
                 panelText?.text = reply
-                panelMic?.text = "✕"
-                panelMic?.setOnClickListener { hidePanel() }
-                handler.postDelayed({ hidePanel() }, 10000)
+                panelMic?.text = "🎤"
+                android.widget.Toast.makeText(this@WakeService, reply, android.widget.Toast.LENGTH_LONG).show()
+                if (sessionOn) {
+                    val wait = (1800 + reply.length * 75).coerceAtMost(12000).toLong()
+                    handler.postDelayed({ if (sessionOn && panel != null) listenCommand() }, wait)
+                }
             }
         }
     }
@@ -171,17 +175,18 @@ class WakeService : Service(), RecognitionListener {
             root.gravity = Gravity.CENTER_HORIZONTAL
             root.setPadding((24*d).toInt(), (20*d).toInt(), (24*d).toInt(), (28*d).toInt())
             val bg = GradientDrawable()
-            bg.setColor(0xFF14141F.toInt())
-            bg.cornerRadii = floatArrayOf(28*d,28*d,28*d,28*d,0f,0f,0f,0f)
+            bg.setColor(0xF20A0F1E.toInt())
+            bg.setStroke((2*d).toInt(), 0xFF00E5FF.toInt())
+            bg.cornerRadius = 36*d
             root.background = bg
             val title = TextView(this)
-            title.text = "Ruqaiya"
+            title.text = "◉ DEVIL • SHUNCHI"
             title.textSize = 13f
             title.setTextColor(0xFF9E9EB8.toInt())
             title.gravity = Gravity.CENTER
             panelText = TextView(this)
             panelText?.text = "Ji boss, bolo..."
-            panelText?.textSize = 22f
+            panelText?.textSize = 18f
             panelText?.setTextColor(0xFFFFFFFF.toInt())
             panelText?.gravity = Gravity.CENTER
             panelText?.setPadding(0, (10*d).toInt(), 0, (16*d).toInt())
@@ -193,7 +198,7 @@ class WakeService : Service(), RecognitionListener {
                 intArrayOf(0xFF7C4DFF.toInt(), 0xFF00BCD4.toInt()))
             micBg.shape = GradientDrawable.OVAL
             panelMic?.background = micBg
-            val ms = (72*d).toInt()
+            val ms = (56*d).toInt()
             panelMic?.layoutParams = LinearLayout.LayoutParams(ms, ms)
             root.addView(title)
             root.addView(panelText)
@@ -215,7 +220,7 @@ class WakeService : Service(), RecognitionListener {
                 ?.withEndAction {
                     panelMic?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(500)?.start()
                 }?.start()
-            if (speakFirst) speakThenListen()
+            if (speakFirst) { sessionOn = true; speakThenListen() }
         } catch (_: Exception) {}
     }
 
@@ -255,15 +260,31 @@ class WakeService : Service(), RecognitionListener {
                 override fun onEndOfSpeech() {}
                 override fun onError(e: Int) {
                     try { sr.destroy() } catch (_: Exception) {}
-                    panelText?.text = "Shunlam na boss"
-                    handler.postDelayed({ hidePanel() }, 1500)
+                    if (sessionOn) {
+                        panelText?.text = "Shunchi boss, bolo..."
+                        handler.postDelayed({ if (sessionOn && panel != null) listenCommand() }, 700)
+                    } else {
+                        panelText?.text = "Shunlam na boss"
+                        handler.postDelayed({ hidePanel() }, 1500)
+                    }
                 }
                 override fun onResults(res: Bundle?) {
                     val said = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         ?.firstOrNull()?.trim() ?: ""
                     try { sr.destroy() } catch (_: Exception) {}
-                    panelText?.text = said
-                    panelText?.text = said + "\n..."; handler.postDelayed({ if (panelMic?.text != "✕") hidePanel() }, 12000)
+                    panelText?.text = said + "\n..."
+                    android.widget.Toast.makeText(this@WakeService, said, android.widget.Toast.LENGTH_SHORT).show()
+                    if (said.contains("mic off") || said.contains("মাইক অফ") ||
+                        said.contains("মাইক বন্ধ") || said.contains("mic bondho")) {
+                        sessionOn = false
+                        panelText?.text = "Mic off korlam boss 😈"
+                        tts2?.speak("Mic off korlam boss", TextToSpeech.QUEUE_FLUSH, null, "off1")
+                        handler.postDelayed({
+                            hidePanel(); waking = false
+                            Thread { startListening() }.start()
+                        }, 1600)
+                        return
+                    }
                     if (said.isNotEmpty()) {
                         val i = Intent(this@WakeService, MainActivity::class.java)
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
@@ -308,7 +329,7 @@ class WakeService : Service(), RecognitionListener {
             waking = true
             try { speech?.stop() } catch (_: Exception) {}
             handler.post { showPanel() }
-            handler.postDelayed({ waking = false; hideOrb(); Thread { startListening() }.start() }, 25000)
+            handler.postDelayed({ waking = false; hideOrb(); if (!sessionOn) Thread { startListening() }.start() }, 25000)
         }
     }
 

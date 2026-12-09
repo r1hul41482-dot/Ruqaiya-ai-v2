@@ -28,7 +28,7 @@ rep("            bg.cornerRadii = floatArrayOf(28*d,28*d,28*d,28*d,0f,0f,0f,0f)"
 rep('            title.text = "Ruqaiya"', '            title.text = "◉ DEVIL • SHUNCHI"')
 rep("            panelText?.textSize = 22f", "            panelText?.textSize = 18f")
 rep("            val ms = (72*d).toInt()", "            val ms = (56*d).toInt()")
-rep("            speakThenListen()\n        } catch (_: Exception) {}",
+rep("            if (speakFirst) speakThenListen()\n        } catch (_: Exception) {}",
     "            if (speakFirst) { sessionOn = true; speakThenListen() }\n        } catch (_: Exception) {}")
 
 # Mic error hole abar shona, bondho na

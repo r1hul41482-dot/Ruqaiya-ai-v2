@@ -1320,15 +1320,24 @@ class MainActivity : Activity() {
                 lower.contains("screen e ki") || lower.contains("screen poro") -> {
                     val svc = ControlService.instance
                     if (svc == null) "Accessibility off ache boss."
-                    else "Screen e ache: " + svc.screenText().take(300)
+                    else {
+                        Thread {
+                            Thread.sleep(1300)
+                            val txt = svc.screenText().take(300)
+                            ui.post { speak("Screen e ache: " + txt) }
+                        }.start()
+                        "Screen porchhi boss..."
+                    }
                 }
                 lower.contains("likho") -> {
                     val svc = ControlService.instance
                     val text = lower.substringAfter("likho").trim()
                     if (svc == null) "Accessibility off ache boss."
                     else if (text.isEmpty()) "Ki likhbo bolo boss."
-                    else if (svc.typeText(text)) "Likhe dilam: " + text
-                    else "Likhar jayga pelam na, age search box e chap deo."
+                    else {
+                        Thread { Thread.sleep(1300); svc.typeText(text) }.start()
+                        "Likhe dicchi: " + text
+                    }
                 }
                 lower.contains("chap de") || lower.contains("click") ||
                 lower.contains("tap koro") -> {
@@ -1338,8 +1347,15 @@ class MainActivity : Activity() {
                         .replace(" te", "").replace(" e", "").trim()
                     if (svc == null) "Accessibility off ache boss."
                     else if (target.isEmpty()) "Kothay chap dibo bolo boss."
-                    else if (svc.tapText(target)) target + " e chap dilam boss."
-                    else target + " screen e khuje pelam na boss."
+                    else {
+                        Thread {
+                            Thread.sleep(1300)
+                            val okTap = svc.tapText(target)
+                            ui.post { speak(if (okTap) target + " e chap dilam boss."
+                                else target + " khuje pelam na boss.") }
+                        }.start()
+                        target + " e chap dicchi boss..."
+                    }
                 }
                 else -> tryOpenNamedApp(lower)
             }
@@ -1523,6 +1539,7 @@ class MainActivity : Activity() {
                 b.setPackage(packageName)
                 b.putExtra("reply", text)
                 sendBroadcast(b)
+                toast(text)
             } catch (_: Exception) {}
         }
         if (!ttsReady) { toast("Ei phone e voice output support kore na."); return }
