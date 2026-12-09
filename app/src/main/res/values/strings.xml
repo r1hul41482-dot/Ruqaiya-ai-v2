@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ruqaiya AI</string>
+    <string name="accessibility_label">Ruqaiya AI Control</string>
+    <string name="accessibility_description">Allows Ruqaiya AI to perform safe actions you ask for: scroll, back, home, recent. It never reads passwords, OTP or banking screens and never taps payment or send buttons.</string>
+</resources>

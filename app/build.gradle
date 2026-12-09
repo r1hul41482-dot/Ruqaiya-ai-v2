@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.rubel.ruqaiya'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.rubel.ruqaiya"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        debug {
+            // debug signing only — no keystore file anywhere in this project
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+            // no signingConfig on purpose: release is never built by the workflow
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    buildFeatures {
+        buildConfig false
+        viewBinding false
+        compose false
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Intentionally empty: only android.* framework classes + org.json are used.
+    // Kotlin stdlib is added automatically by the Kotlin Gradle plugin.
+}
