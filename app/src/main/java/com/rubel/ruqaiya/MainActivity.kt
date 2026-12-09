@@ -133,7 +133,7 @@ class MainActivity : Activity() {
         PermItem("Network State", Manifest.permission.ACCESS_NETWORK_STATE, false),
         PermItem("Microphone", Manifest.permission.RECORD_AUDIO, true),
         PermItem("Camera", Manifest.permission.CAMERA, true),
-        PermItem("Flashlight", Manifest.permission.FLASHLIGHT, false),
+        PermItem("Flashlight", "android.permission.FLASHLIGHT", false),
         PermItem("Vibrate", Manifest.permission.VIBRATE, false),
         PermItem("Notifications", Manifest.permission.POST_NOTIFICATIONS, true),
         PermItem("Contacts", Manifest.permission.READ_CONTACTS, true),
