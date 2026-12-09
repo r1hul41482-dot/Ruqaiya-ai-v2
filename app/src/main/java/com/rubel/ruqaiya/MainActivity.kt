@@ -1147,7 +1147,17 @@ class MainActivity : Activity() {
 
     /** Returns the reply text when the input was a local phone command, else null. */
     private fun runLocalCommand(raw: String): String? {
-        val lower = raw.lowercase(Locale.ROOT)
+        var lower = raw.lowercase(Locale.ROOT)
+        val bnMap = mapOf(
+            "ওপেন" to "open", "খোলো" to "kholo", "খুলো" to "kholo", "খোল" to "kholo",
+            "চালু" to "open", "হোয়াটসঅ্যাপ" to "whatsapp", "হোয়াটস অ্যাপ" to "whatsapp",
+            "ইউটিউব" to "youtube", "ক্যামেরা" to "camera", "ক্রোম" to "chrome",
+            "সেটিংস" to "settings", "টর্চ" to "torch", "জ্বালাও" to "on", "জালাও" to "on",
+            "বন্ধ" to "off", "নিভাও" to "off", "ব্যাটারি" to "battery",
+            "কয়টা বাজে" to "koyta baje", "সময়" to "time koto", "কল করো" to "call koro",
+            "ব্যাক" to "back", "হোম" to "home", "নিচে" to "niche scroll", "উপরে" to "upore scroll"
+        )
+        for ((bn, en) in bnMap) lower = lower.replace(bn, en)
         return try {
             when {
                 lower == "torch on" || lower == "torch jalo" || lower == "torch on koro" -> {
@@ -1290,7 +1300,7 @@ class MainActivity : Activity() {
                     break
                 }
                 lastErr = r.text
-                if (r.code != 404 && r.code != 429) break
+                if (r.code == 400 || r.code == 401 || r.code == 403) break
             }
             if (answeredBy.isEmpty()) result = lastErr
             if (answeredBy.isNotEmpty() && answeredBy != startModel) {

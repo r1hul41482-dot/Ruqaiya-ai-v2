@@ -11,12 +11,22 @@ android {
         applicationId "com.rubel.ruqaiya"
         minSdk 26
         targetSdk 34
-        versionCode 1
+        versionCode (System.getenv("GITHUB_RUN_NUMBER")?.toInteger() ?: 1) + 100
         versionName "1.0"
+    }
+
+    signingConfigs {
+        ruqaiya {
+            storeFile file("../ruqaiya.keystore")
+            storePassword "ruqaiya123"
+            keyAlias "ruqaiya"
+            keyPassword "ruqaiya123"
+        }
     }
 
     buildTypes {
         debug {
+            signingConfig signingConfigs.ruqaiya
             // debug signing only — no keystore file anywhere in this project
             minifyEnabled false
         }
