@@ -199,9 +199,22 @@ class MainActivity : Activity() {
             val cmd = intent?.getStringExtra("command")
             if (!cmd.isNullOrEmpty()) {
                 intent.removeExtra("command")
-                showScreen("chat")
+                try {
+                    val lp = window.attributes
+                    lp.alpha = 0f
+                    window.attributes = lp
+                } catch (_: Exception) {}
                 handleLiveInput(cmd)
-                ui.postDelayed({ try { moveTaskToBack(true) } catch (_: Exception) {} }, 1200)
+                ui.postDelayed({
+                    try { moveTaskToBack(true) } catch (_: Exception) {}
+                    ui.postDelayed({
+                        try {
+                            val lp2 = window.attributes
+                            lp2.alpha = 1f
+                            window.attributes = lp2
+                        } catch (_: Exception) {}
+                    }, 800)
+                }, 150)
             }
             if (intent?.getBooleanExtra("wake", false) == true) {
                 intent.removeExtra("wake")

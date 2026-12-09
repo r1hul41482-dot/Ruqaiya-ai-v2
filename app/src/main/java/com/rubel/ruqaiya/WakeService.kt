@@ -241,10 +241,10 @@ class WakeService : Service(), RecognitionListener {
                         ?.firstOrNull()?.trim() ?: ""
                     try { sr.destroy() } catch (_: Exception) {}
                     panelText?.text = said
-                    handler.postDelayed({ hidePanel() }, 900)
+                    handler.postDelayed({ hidePanel() }, 1400)
                     if (said.isNotEmpty()) {
                         val i = Intent(this@WakeService, MainActivity::class.java)
-                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                         i.putExtra("command", said)
                         startActivity(i)
                     }
