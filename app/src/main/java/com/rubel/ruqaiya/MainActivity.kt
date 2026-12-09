@@ -115,6 +115,7 @@ class MainActivity : Activity() {
     private var recognizer: SpeechRecognizer? = null
     private var liveVoiceOn = false
     private var panelMode = false
+    private var panelOpenedApp = false
     private var listening = false
     private var voiceRetry = 0
     private var speaking = false
@@ -208,7 +209,8 @@ class MainActivity : Activity() {
                 } catch (_: Exception) {}
                 handleLiveInput(cmd)
                 ui.postDelayed({
-                    try { moveTaskToBack(true) } catch (_: Exception) {}
+                    try { if (!panelOpenedApp) moveTaskToBack(true) } catch (_: Exception) {}
+                    panelOpenedApp = false
                     ui.postDelayed({
                         try {
                             val lp2 = window.attributes
@@ -1263,6 +1265,11 @@ class MainActivity : Activity() {
             "ব্যাক" to "back", "হোম" to "home", "নিচে" to "niche scroll", "উপরে" to "upore scroll"
         )
         for ((bn, en) in bnMap) lower = lower.replace(bn, en)
+        lower = lower.replace("you tube", "youtube").replace("whats app", "whatsapp")
+            .replace("khule de", "kholo").replace("khule dao", "kholo")
+            .replace("khule", "kholo").replace("khul", "kholo")
+            .replace("chalu koro", "open").replace("start koro", "open")
+            .replace("chalao", "open").replace("?", "").trim()
         return try {
             when {
                 lower == "torch on" || lower == "torch jalo" || lower == "torch on koro" -> {
@@ -1301,6 +1308,12 @@ class MainActivity : Activity() {
                 lower.contains("location kothay") || lower.contains("ami kothay") -> {
                     lastLocationText()
                 }
+                lower.contains("ki korcho") || lower.contains("ki koro") ||
+                lower.contains("কি করছ") -> "Boss, ami tomar kotha shunar jonnoi bose achi. Bolo, ki korte hobe?"
+                lower.contains("kemon acho") || lower.contains("কেমন আছ") ->
+                    "Ami valo achi boss. Tumi kemon acho?"
+                lower.contains("tumi ke") || lower.contains("tomar nam ki") ->
+                    "Ami Ruqaiya, tomar voice assistant boss."
                 lower == "scroll down" || lower == "niche scroll" -> doAccessibility("scroll_down")
                 lower == "scroll up" || lower == "upore scroll" -> doAccessibility("scroll_up")
                 lower == "back" -> doAccessibility("back")
@@ -1663,6 +1676,7 @@ class MainActivity : Activity() {
                 addAiMessage(local)
                 speak(local)
             } else {
+                if (panelMode) speak("Bujhlam boss, ektu darao...")
                 sendToApi(said) { reply -> speak(reply) }
             }
         } catch (e: Exception) {
@@ -1734,6 +1748,7 @@ class MainActivity : Activity() {
         try {
             when (which) {
                 "camera" -> {
+                    panelOpenedApp = true
                     startActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
                     return
                 }
@@ -1742,6 +1757,7 @@ class MainActivity : Activity() {
                     return
                 }
             }
+            panelOpenedApp = true
             val pkg = when (which) {
                 "youtube" -> "com.google.android.youtube"
                 "whatsapp" -> "com.whatsapp"
