@@ -185,13 +185,11 @@ class WakeService : Service(), RecognitionListener {
         if (text.contains("devil") || text.contains("rookie") || text.contains("ruqaiya")) {
             waking = true
             try { speech?.stop() } catch (_: Exception) {}
-            handler.post {
-                showOrb()
-                orb?.text = "Ji"
-                try { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 80)
-                    .startTone(ToneGenerator.TONE_PROP_BEEP, 200) } catch (_: Exception) {}
-                handler.postDelayed({ listenCommand() }, 700)
-            }
+            handler.post { hideOrb() }
+            val i = Intent(this, MainActivity::class.java)
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            i.putExtra("wake", true)
+            startActivity(i)
             handler.postDelayed({ waking = false; hideOrb(); Thread { startListening() }.start() }, 25000)
         }
     }
