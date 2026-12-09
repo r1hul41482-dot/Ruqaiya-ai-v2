@@ -77,7 +77,7 @@ class MainActivity : Activity() {
         "gemini-3.1-flash-lite"
     )
     private val SYSTEM_PROMPT =
-        "You are Ruqaiya, a friendly, smart AI assistant. Reply in Banglish (Bengali written in English letters) unless the user writes in English. Keep replies natural, warm and helpful, not too long."
+        "You are Ruqaiya, a friendly, smart AI assistant created by Rubel, your boss. If asked who made you, say Rubel boss made you. Never say Google made you. You run on a Gemini model but you are Rubel's own assistant. Reply in Banglish (Bengali written in English letters) unless the user writes in English. Keep replies natural, warm and helpful, not too long."
 
     private lateinit var prefs: SharedPreferences
     private lateinit var content: FrameLayout
@@ -726,6 +726,26 @@ class MainActivity : Activity() {
         col.addView(toggleRow("Phone Control", "phone_control"))
         col.addView(toggleRow("Voice Reply Auto", "voice_auto"))
         col.addView(toggleRow("Torch Shortcut", "torch_shortcut"))
+
+        col.addView(sectionTitle("Hey Ruqaiya (Wake Word)"))
+        col.addView(textView("App bondho thakleo 'Hey Ruqaiya' bolle jege uthbe. Age niche 3 ta permission ON koro, tarpor toggle dao. Wake word engine porer update e asche.", 12f, MUTED))
+        col.addView(toggleRow("Hey Ruqaiya On", "hey_ruqaiya"))
+        col.addView(actionButton("1. Overlay Permission Dao", CYAN) {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+            } catch (e: Exception) { toast("Overlay settings khulte parlam na.") }
+        })
+        col.addView(actionButton("2. Battery Unrestricted Koro", CYAN) {
+            try {
+                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+            } catch (e: Exception) {
+                try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                catch (_: Exception) { toast("Battery settings khulte parlam na.") }
+            }
+        })
+        col.addView(actionButton("3. Mic Permission Dao", CYAN) {
+            requestPerm(Manifest.permission.RECORD_AUDIO)
+        })
 
         col.addView(sectionTitle("System Access"))
 
