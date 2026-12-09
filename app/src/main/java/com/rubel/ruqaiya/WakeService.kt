@@ -19,6 +19,10 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.TextView
+import android.widget.LinearLayout
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import java.util.Locale
 import android.os.Bundle
 import android.speech.RecognitionListener as SRListener
 import android.speech.RecognizerIntent
@@ -32,6 +36,10 @@ class WakeService : Service(), RecognitionListener {
     private val handler = Handler(Looper.getMainLooper())
     private var waking = false
     private var orb: TextView? = null
+    private var panel: LinearLayout? = null
+    private var panelText: TextView? = null
+    private var panelMic: TextView? = null
+    private var tts2: TextToSpeech? = null
     private var wm: WindowManager? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -130,24 +138,110 @@ class WakeService : Service(), RecognitionListener {
         orb = null
     }
 
+    private fun showPanel() {
+        try {
+            hidePanel()
+            if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) return
+            wm = getSystemService(WindowManager::class.java)
+            val d = resources.displayMetrics.density
+            val root = LinearLayout(this)
+            root.orientation = LinearLayout.VERTICAL
+            root.gravity = Gravity.CENTER_HORIZONTAL
+            root.setPadding((24*d).toInt(), (20*d).toInt(), (24*d).toInt(), (28*d).toInt())
+            val bg = GradientDrawable()
+            bg.setColor(0xFF14141F.toInt())
+            bg.cornerRadii = floatArrayOf(28*d,28*d,28*d,28*d,0f,0f,0f,0f)
+            root.background = bg
+            val title = TextView(this)
+            title.text = "Ruqaiya"
+            title.textSize = 13f
+            title.setTextColor(0xFF9E9EB8.toInt())
+            title.gravity = Gravity.CENTER
+            panelText = TextView(this)
+            panelText?.text = "Ji boss, bolo..."
+            panelText?.textSize = 22f
+            panelText?.setTextColor(0xFFFFFFFF.toInt())
+            panelText?.gravity = Gravity.CENTER
+            panelText?.setPadding(0, (10*d).toInt(), 0, (16*d).toInt())
+            panelMic = TextView(this)
+            panelMic?.text = "🎤"
+            panelMic?.textSize = 30f
+            panelMic?.gravity = Gravity.CENTER
+            val micBg = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF7C4DFF.toInt(), 0xFF00BCD4.toInt()))
+            micBg.shape = GradientDrawable.OVAL
+            panelMic?.background = micBg
+            val ms = (72*d).toInt()
+            panelMic?.layoutParams = LinearLayout.LayoutParams(ms, ms)
+            root.addView(title)
+            root.addView(panelText)
+            root.addView(panelMic)
+            val type = if (Build.VERSION.SDK_INT >= 26)
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            else WindowManager.LayoutParams.TYPE_PHONE
+            val lp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.WRAP_CONTENT, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT)
+            lp.gravity = Gravity.BOTTOM
+            wm?.addView(root, lp)
+            panel = root
+            root.translationY = 300f
+            root.animate().translationY(0f).setDuration(280).start()
+            panelMic?.animate()?.scaleX(1.15f)?.scaleY(1.15f)?.setDuration(500)
+                ?.withEndAction {
+                    panelMic?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(500)?.start()
+                }?.start()
+            speakThenListen()
+        } catch (_: Exception) {}
+    }
+
+    private fun hidePanel() {
+        try { panel?.let { wm?.removeView(it) } } catch (_: Exception) {}
+        panel = null
+    }
+
+    private fun speakThenListen() {
+        try {
+            if (tts2 == null) {
+                tts2 = TextToSpeech(this) { st ->
+                    if (st == TextToSpeech.SUCCESS) {
+                        try { tts2?.language = Locale("bn", "BD") } catch (_: Exception) {}
+                        speakThenListen()
+                    }
+                }
+                return
+            }
+            tts2?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(id: String?) {}
+                override fun onDone(id: String?) { handler.post { listenCommand() } }
+                override fun onError(id: String?) { handler.post { listenCommand() } }
+            })
+            tts2?.speak("Ji boss, bolo", TextToSpeech.QUEUE_FLUSH, null, "wake1")
+        } catch (_: Exception) { listenCommand() }
+    }
+
     private fun listenCommand() {
         try {
             val sr = SpeechRecognizer.createSpeechRecognizer(this)
             sr.setRecognitionListener(object : SRListener {
-                override fun onReadyForSpeech(p: Bundle?) { orb?.text = "..." }
+                override fun onReadyForSpeech(p: Bundle?) { panelText?.text = "Shunchi boss..." }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(r: Float) {}
                 override fun onBufferReceived(b: ByteArray?) {}
                 override fun onEndOfSpeech() {}
                 override fun onError(e: Int) {
                     try { sr.destroy() } catch (_: Exception) {}
-                    orb?.text = "R"
+                    panelText?.text = "Shunlam na boss"
+                    handler.postDelayed({ hidePanel() }, 1500)
                 }
                 override fun onResults(res: Bundle?) {
                     val said = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                         ?.firstOrNull()?.trim() ?: ""
                     try { sr.destroy() } catch (_: Exception) {}
-                    orb?.text = "R"
+                    panelText?.text = said
+                    handler.postDelayed({ hidePanel() }, 900)
                     if (said.isNotEmpty()) {
                         val i = Intent(this@WakeService, MainActivity::class.java)
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -155,7 +249,11 @@ class WakeService : Service(), RecognitionListener {
                         startActivity(i)
                     }
                 }
-                override fun onPartialResults(p: Bundle?) {}
+                override fun onPartialResults(p: Bundle?) {
+                    val part = p?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                        ?.firstOrNull()
+                    if (!part.isNullOrEmpty()) panelText?.text = part
+                }
                 override fun onEvent(t: Int, p: Bundle?) {}
             })
             val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -164,6 +262,7 @@ class WakeService : Service(), RecognitionListener {
             i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "bn-BD")
             i.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
             sr.startListening(i)
         } catch (_: Exception) {}
@@ -185,11 +284,7 @@ class WakeService : Service(), RecognitionListener {
         if (text.contains("devil") || text.contains("rookie") || text.contains("ruqaiya")) {
             waking = true
             try { speech?.stop() } catch (_: Exception) {}
-            handler.post { hideOrb() }
-            val i = Intent(this, MainActivity::class.java)
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            i.putExtra("wake", true)
-            startActivity(i)
+            handler.post { showPanel() }
             handler.postDelayed({ waking = false; hideOrb(); Thread { startListening() }.start() }, 25000)
         }
     }
@@ -205,7 +300,8 @@ class WakeService : Service(), RecognitionListener {
     }
 
     override fun onDestroy() {
-        hideOrb()
+        hideOrb(); hidePanel()
+        try { tts2?.shutdown() } catch (_: Exception) {}
         try { speech?.stop(); speech?.shutdown() } catch (_: Exception) {}
         super.onDestroy()
     }
