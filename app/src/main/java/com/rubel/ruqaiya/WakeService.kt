@@ -47,7 +47,7 @@ class WakeService : Service(), RecognitionListener {
         override fun onReceive(c: Context?, i: Intent?) {
             val reply = i?.getStringExtra("reply") ?: return
             handler.post {
-                if (panel == null) showPanel()
+                if (panel == null) showPanel(false)
                 panelText?.textSize = 17f
                 panelText?.text = reply
                 panelMic?.text = "✕"
@@ -160,7 +160,7 @@ class WakeService : Service(), RecognitionListener {
         orb = null
     }
 
-    private fun showPanel() {
+    private fun showPanel(speakFirst: Boolean = true) {
         try {
             hidePanel()
             if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) return
@@ -215,7 +215,7 @@ class WakeService : Service(), RecognitionListener {
                 ?.withEndAction {
                     panelMic?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(500)?.start()
                 }?.start()
-            speakThenListen()
+            if (speakFirst) speakThenListen()
         } catch (_: Exception) {}
     }
 
@@ -295,7 +295,7 @@ class WakeService : Service(), RecognitionListener {
             val dir = File(filesDir, "vosk-model-small-en-us-0.15")
             if (!dir.exists()) { stopSelf(); return }
             if (model == null) model = Model(dir.absolutePath)
-            val rec = Recognizer(model, 16000.0f, "[\"hey devil\", \"devil\", \"hey rookie\", \"okay rookie\", \"rookie\", \"[unk]\"]")
+            val rec = Recognizer(model, 16000.0f, "[\"hey devil\", \"devil\", \"[unk]\"]")
             speech = SpeechService(rec, 16000.0f)
             speech?.startListening(this)
         } catch (_: Exception) {}
@@ -303,7 +303,8 @@ class WakeService : Service(), RecognitionListener {
 
     private fun checkWake(text: String) {
         if (waking) return
-        if (text.contains("devil") || text.contains("rookie") || text.contains("ruqaiya")) {
+        val clean = text.substringAfter("\"text\" : \"", "").substringBefore("\"").trim()
+        if (clean == "devil" || clean == "hey devil") {
             waking = true
             try { speech?.stop() } catch (_: Exception) {}
             handler.post { showPanel() }
@@ -312,7 +313,7 @@ class WakeService : Service(), RecognitionListener {
     }
 
     override fun onResult(hypothesis: String?) { checkWake(hypothesis ?: "") }
-    override fun onPartialResult(hypothesis: String?) { checkWake(hypothesis ?: "") }
+    override fun onPartialResult(hypothesis: String?) {}
     override fun onFinalResult(hypothesis: String?) {}
     override fun onError(exception: Exception?) {
         handler.postDelayed({ if (!waking) Thread { startListening() }.start() }, 2000)

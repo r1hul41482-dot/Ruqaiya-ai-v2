@@ -197,6 +197,11 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         try { refreshPermissions() } catch (_: Exception) {}
+        if (intent?.getStringExtra("command").isNullOrEmpty()) {
+            try {
+                val lp0 = window.attributes; lp0.alpha = 1f; window.attributes = lp0
+            } catch (_: Exception) {}
+        }
         try {
             val cmd = intent?.getStringExtra("command")
             if (!cmd.isNullOrEmpty()) {
@@ -211,14 +216,7 @@ class MainActivity : Activity() {
                 ui.postDelayed({
                     try { if (!panelOpenedApp) moveTaskToBack(true) } catch (_: Exception) {}
                     panelOpenedApp = false
-                    ui.postDelayed({
-                        try {
-                            val lp2 = window.attributes
-                            lp2.alpha = 1f
-                            window.attributes = lp2
-                        } catch (_: Exception) {}
-                    }, 800)
-                }, 150)
+                }, 400)
             }
             if (intent?.getBooleanExtra("wake", false) == true) {
                 intent.removeExtra("wake")
@@ -1319,7 +1317,7 @@ class MainActivity : Activity() {
                 lower == "back" -> doAccessibility("back")
                 lower == "home" -> doAccessibility("home")
                 lower == "recent" || lower == "recent apps" -> doAccessibility("recent")
-                else -> null
+                else -> tryOpenNamedApp(lower)
             }
         } catch (e: Exception) {
             "Command e problem: " + (e.message ?: "unknown")
@@ -1742,6 +1740,30 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             toast("Torch error: " + (e.message ?: ""))
         }
+    }
+
+    private fun tryOpenNamedApp(lower: String): String? {
+        if (!lower.contains("open") && !lower.contains("kholo")) return null
+        val name = lower.replace("open", "").replace("kholo", "")
+            .replace("koro", "").replace(" dao", "").replace(" de", "")
+            .replace(" app", "").trim()
+        if (name.length < 2) return null
+        return try {
+            val apps = packageManager.getInstalledApplications(0)
+            var best: android.content.pm.ApplicationInfo? = null
+            for (a in apps) {
+                val label = packageManager.getApplicationLabel(a).toString().lowercase(Locale.ROOT)
+                if (label == name) { best = a; break }
+                if (label.contains(name) && best == null) best = a
+            }
+            val target = best ?: return "$name app ta khuje pelam na boss."
+            val i = packageManager.getLaunchIntentForPackage(target.packageName)
+                ?: return "$name khola jay na boss."
+            panelOpenedApp = true
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(i)
+            packageManager.getApplicationLabel(target).toString() + " kholchi boss."
+        } catch (e: Exception) { "App khulte parlam na: " + (e.message ?: "") }
     }
 
     private fun openApp(which: String) {
