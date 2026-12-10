@@ -342,6 +342,9 @@ class WakeService : Service(), RecognitionListener {
     }
 
     private fun listenCommand() {
+        waking = true
+        try { speech?.stop() } catch (_: Exception) {}
+        speech = null
         if (muted) { panelText?.text = "Muted boss 🔇 notification theke unmute koro"; return }
         try {
             val sr = SpeechRecognizer.createSpeechRecognizer(this)
@@ -387,7 +390,7 @@ class WakeService : Service(), RecognitionListener {
                         panelText?.text = "Thinking..."
                         handler.postDelayed({
                             if (sessionOn) listenCommand()
-                        }, 4500)
+                        }, 2500)
                     } else if (sessionOn) {
                         handler.postDelayed({
                             if (sessionOn) listenCommand()
@@ -409,12 +412,16 @@ class WakeService : Service(), RecognitionListener {
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L)
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 900L)
+            i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 800L)
             beepMute(true)
             sr.startListening(i)
         } catch (_: Exception) {}
     }
 
     private fun startListening() {
+        if (sessionOn) return
         try {
             val dir = File(filesDir, "vosk-model-small-en-us-0.15")
             if (!dir.exists()) { stopSelf(); return }
