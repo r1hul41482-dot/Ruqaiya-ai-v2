@@ -126,7 +126,7 @@ class WakeService : Service(), RecognitionListener {
             wm = getSystemService(WindowManager::class.java)
             val size = (64 * resources.displayMetrics.density).toInt()
             val v = TextView(this)
-            v.text = "R"
+            v.text = if (sessionOn) "𝄜" else "R"
             v.textSize = 26f
             v.setTextColor(0xFFFFFFFF.toInt())
             v.gravity = Gravity.CENTER
@@ -181,16 +181,42 @@ class WakeService : Service(), RecognitionListener {
             wm = getSystemService(WindowManager::class.java)
             val d = resources.displayMetrics.density
             val root = android.widget.FrameLayout(this)
-            val border = GradientDrawable()
-            border.setColor(0x00000000)
-            border.setStroke((5*d).toInt(), 0xCC7C4DFF.toInt())
-            border.cornerRadius = 36*d
-            root.background = border
+            val bgGrad = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFF06222E.toInt(), 0xFF020A10.toInt()))
+            root.background = bgGrad
+            val orbBig = TextView(this)
+            orbBig.text = "R"
+            orbBig.textSize = 64f
+            orbBig.setTextColor(0xFFFFFFFF.toInt())
+            orbBig.gravity = Gravity.CENTER
+            val orbBg = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xFF7FE7FF.toInt(), 0xFF00A8E8.toInt(), 0xFF005F8F.toInt()))
+            orbBg.shape = GradientDrawable.OVAL
+            orbBg.setStroke((2*d).toInt(), 0xFF9BEAFF.toInt())
+            orbBig.background = orbBg
+            val orbLp = android.widget.FrameLayout.LayoutParams((260*d).toInt(), (260*d).toInt())
+            orbLp.gravity = Gravity.CENTER
+            orbLp.bottomMargin = (90*d).toInt()
+            root.addView(orbBig, orbLp)
+            val nameTv = TextView(this)
+            nameTv.text = "Ruqaiya"
+            nameTv.textSize = 16f
+            nameTv.setTextColor(0xFFFFFFFF.toInt())
+            nameTv.gravity = Gravity.CENTER
+            nameTv.setPadding((22*d).toInt(), (8*d).toInt(), (22*d).toInt(), (8*d).toInt())
+            val nameBg = GradientDrawable(); nameBg.setColor(0x66000000)
+            nameBg.cornerRadius = 24*d; nameTv.background = nameBg
+            val nameLp = android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT)
+            nameLp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            nameLp.topMargin = (54*d).toInt()
+            root.addView(nameTv, nameLp)
             val box = LinearLayout(this)
             box.orientation = LinearLayout.VERTICAL
             box.gravity = Gravity.CENTER_HORIZONTAL
             panelText = TextView(this)
-            panelText?.text = "Ji boss, bolo..."
+            panelText?.text = "Listening..."
             panelText?.textSize = 15f
             panelText?.setTextColor(0xFFFFFFFF.toInt())
             panelText?.gravity = Gravity.CENTER
@@ -216,6 +242,40 @@ class WakeService : Service(), RecognitionListener {
             panelMic?.layoutParams = micLp
             box.addView(panelText)
             box.addView(panelMic)
+            val btnRow = LinearLayout(this)
+            btnRow.orientation = LinearLayout.HORIZONTAL
+            btnRow.gravity = Gravity.CENTER
+            fun mkBtn(label: String, act: () -> Unit): TextView {
+                val b = TextView(this)
+                b.text = label; b.textSize = 14f
+                b.setTextColor(0xFFFFFFFF.toInt()); b.gravity = Gravity.CENTER
+                b.setPadding((18*d).toInt(), (12*d).toInt(), (18*d).toInt(), (12*d).toInt())
+                val bb = GradientDrawable(); bb.setColor(0xFF12262E.toInt())
+                bb.cornerRadius = 28*d; bb.setStroke((1*d).toInt(), 0xFF2A4A55.toInt())
+                b.background = bb
+                val blp = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                blp.leftMargin = (6*d).toInt(); blp.rightMargin = (6*d).toInt()
+                b.layoutParams = blp
+                b.setOnClickListener { act() }
+                return b
+            }
+            btnRow.addView(mkBtn("🎤 Mute") {
+                muted = !muted
+                panelText?.text = if (muted) "Muted" else "Listening..."
+                panelMic?.text = if (muted) "🔇" else "🎤"
+                startForegroundNotif()
+            })
+            btnRow.addView(mkBtn("▾ Minimize") { hidePanel(); showOrb() })
+            btnRow.addView(mkBtn("✕ End") {
+                sessionOn = false; muted = false
+                hidePanel(); showOrb()
+                Thread { startListening() }.start()
+            })
+            val rowLp = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            rowLp.topMargin = (16*d).toInt()
+            box.addView(btnRow, rowLp)
             val boxLp = android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT)
@@ -229,7 +289,6 @@ class WakeService : Service(), RecognitionListener {
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT, type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT)
             wm?.addView(root, lp)
