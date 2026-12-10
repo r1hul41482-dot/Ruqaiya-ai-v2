@@ -342,6 +342,7 @@ class WakeService : Service(), RecognitionListener {
     }
 
     private fun listenCommand() {
+        return // MIC OFF boss
         waking = true
         try { speech?.stop() } catch (_: Exception) {}
         speech = null
@@ -421,6 +422,7 @@ class WakeService : Service(), RecognitionListener {
     }
 
     private fun startListening() {
+        return // MIC OFF boss
         if (sessionOn) return
         try {
             val dir = File(filesDir, "vosk-model-small-en-us-0.15")
@@ -434,6 +436,7 @@ class WakeService : Service(), RecognitionListener {
     }
 
     private fun checkWake(text: String) {
+        return // MIC OFF boss
         if (waking) return
         val clean = text.substringAfter("\"text\" : \"", "").substringBefore("\"").trim()
         if (clean == "devil" || clean == "hey devil") {

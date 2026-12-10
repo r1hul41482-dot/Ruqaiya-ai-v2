@@ -1326,7 +1326,9 @@ class MainActivity : Activity() {
                 addAiMessage(local)
                 if (prefs.getBoolean("voice_auto", false)) speak(local)
             } else {
-                sendToApi(t)
+                val brain = DevilBrain.immediate(prefs, t)
+                if (brain != null) addAiMessage(brain)
+                else sendToApi(DevilBrain.context(prefs, t))
             }
         } catch (e: Exception) {
             addAiMessage("Kichu ekta problem holo: " + (e.message ?: "unknown"))
