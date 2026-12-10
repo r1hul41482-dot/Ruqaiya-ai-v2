@@ -54,7 +54,7 @@ class WakeService : Service(), RecognitionListener {
                 panelMic?.text = "🎤"
                 android.widget.Toast.makeText(this@WakeService, reply, android.widget.Toast.LENGTH_LONG).show()
                 if (sessionOn) {
-                    val wait = (1800 + reply.length * 75).coerceAtMost(12000).toLong()
+                    val wait = (1800 + reply.length * 75).coerceAtMost(7000).toLong()
                     handler.postDelayed({ if (sessionOn && panel != null) listenCommand() }, wait)
                 }
             }
@@ -127,7 +127,8 @@ class WakeService : Service(), RecognitionListener {
             val lp = WindowManager.LayoutParams(size, size, type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT)
-            lp.gravity = Gravity.BOTTOM or Gravity.END
+            lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            lp.y = (24*d).toInt() or Gravity.END
             lp.x = 40; lp.y = 220
             var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moved = false
             v.setOnTouchListener { _, e ->
@@ -173,7 +174,7 @@ class WakeService : Service(), RecognitionListener {
             val root = LinearLayout(this)
             root.orientation = LinearLayout.VERTICAL
             root.gravity = Gravity.CENTER_HORIZONTAL
-            root.setPadding((24*d).toInt(), (20*d).toInt(), (24*d).toInt(), (28*d).toInt())
+            root.setPadding((16*d).toInt(), (10*d).toInt(), (16*d).toInt(), (12*d).toInt())
             val bg = GradientDrawable()
             bg.setColor(0xF20A0F1E.toInt())
             bg.setStroke((2*d).toInt(), 0xFF00E5FF.toInt())
@@ -181,24 +182,24 @@ class WakeService : Service(), RecognitionListener {
             root.background = bg
             val title = TextView(this)
             title.text = "◉ DEVIL • SHUNCHI"
-            title.textSize = 13f
+            title.textSize = 11f
             title.setTextColor(0xFF9E9EB8.toInt())
             title.gravity = Gravity.CENTER
             panelText = TextView(this)
             panelText?.text = "Ji boss, bolo..."
-            panelText?.textSize = 18f
+            panelText?.textSize = 16f
             panelText?.setTextColor(0xFFFFFFFF.toInt())
             panelText?.gravity = Gravity.CENTER
-            panelText?.setPadding(0, (10*d).toInt(), 0, (16*d).toInt())
+            panelText?.setPadding(0, (4*d).toInt(), 0, (8*d).toInt())
             panelMic = TextView(this)
             panelMic?.text = "🎤"
-            panelMic?.textSize = 30f
+            panelMic?.textSize = 22f
             panelMic?.gravity = Gravity.CENTER
             val micBg = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(0xFF7C4DFF.toInt(), 0xFF00BCD4.toInt()))
             micBg.shape = GradientDrawable.OVAL
             panelMic?.background = micBg
-            val ms = (56*d).toInt()
+            val ms = (44*d).toInt()
             panelMic?.layoutParams = LinearLayout.LayoutParams(ms, ms)
             root.addView(title)
             root.addView(panelText)
@@ -207,7 +208,7 @@ class WakeService : Service(), RecognitionListener {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else WindowManager.LayoutParams.TYPE_PHONE
             val lp = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT,
+                (resources.displayMetrics.widthPixels * 0.88).toInt(),
                 WindowManager.LayoutParams.WRAP_CONTENT, type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT)

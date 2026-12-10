@@ -1329,9 +1329,9 @@ class MainActivity : Activity() {
                         "Screen porchhi boss..."
                     }
                 }
-                lower.contains("likho") -> {
+                lower.contains("likho") || lower.contains("লিখো") || lower.contains("লেখো") -> {
                     val svc = ControlService.instance
-                    val text = lower.substringAfter("likho").trim()
+                    val text = lower.replace("লিখো","likho").replace("লেখো","likho").substringAfter("likho").trim()
                     if (svc == null) "Accessibility off ache boss."
                     else if (text.isEmpty()) "Ki likhbo bolo boss."
                     else {
@@ -1340,9 +1340,13 @@ class MainActivity : Activity() {
                     }
                 }
                 lower.contains("chap de") || lower.contains("click") ||
-                lower.contains("tap koro") -> {
+                lower.contains("tap koro") || lower.contains("ক্লিক") ||
+                lower.contains("চাপ দে") || lower.contains("চাপ দাও") -> {
                     val svc = ControlService.instance
-                    val target = lower.replace("chap de", "").replace("click koro", "")
+                    val target = lower.replace("সার্চ","search").replace("ফলো","follow")
+                        .replace("হোম","home").replace("ব্যাক","back").replace("লাইক","like")
+                        .replace("ক্লিক করো","").replace("ক্লিক","").replace("চাপ দে","").replace("চাপ দাও","")
+                        .replace("chap de", "").replace("click koro", "")
                         .replace("click", "").replace("tap koro", "")
                         .replace(" te", "").replace(" e", "").trim()
                     if (svc == null) "Accessibility off ache boss."
