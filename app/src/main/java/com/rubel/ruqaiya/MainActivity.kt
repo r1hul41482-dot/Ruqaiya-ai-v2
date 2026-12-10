@@ -1322,10 +1322,10 @@ class MainActivity : Activity() {
                 // PLANNER: whatsapp e maa ke bolo ami aschi
                 lower.contains("whatsapp") && (lower.contains("bolo") || lower.contains("send") || lower.contains("message") || lower.contains("pathao")) -> {
                     val pats = listOf(
-                        Regex("(?:whatsapp e\s+)?(.+?)\s+ke\s+(?:bolo|message dao|likhe dao|pathao)\s+(.+)"),
-                        Regex("tap\s+(.+?)\s+send\s+(.+?)(?:\s+message)?\$"),
-                        Regex("send\s+(.+?)\s+to\s+(.+)"),
-                        Regex("(.+?)\s+ke\s+message\s+(.+)"))
+                        Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao|pathao)\\s+(.+)"),
+                        Regex("tap\\s+(.+?)\\s+send\\s+(.+?)(?:\\s+message)?\$"),
+                        Regex("send\\s+(.+?)\\s+to\\s+(.+)"),
+                        Regex("(.+?)\\s+ke\\s+message\\s+(.+)"))
                     val found = pats.firstNotNullOfOrNull { it.find(lower) }
                     if (found == null) return "Boss kar ke ki pathabo bujhlam na. Bolo: whatsapp e maa ke bolo ami aschi"
                     val swap = lower.indexOf("send") in 0 until lower.indexOf(" to ")
