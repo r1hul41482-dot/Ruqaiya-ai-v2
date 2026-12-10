@@ -302,7 +302,23 @@ class MainActivity : Activity() {
     }
 
     private fun toast(msg: String) {
-        try { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show() } catch (_: Exception) {}
+        try {
+            val tv = TextView(this)
+            tv.text = msg
+            tv.setTextColor(0xFFDFF6FF.toInt())
+            tv.textSize = 14f
+            tv.setPadding(dp(18), dp(12), dp(18), dp(12))
+            val bg = GradientDrawable()
+            bg.setColor(0xE6051226.toInt())
+            bg.cornerRadius = dp(24).toFloat()
+            bg.setStroke(dp(2), 0xFF00CFFF.toInt())
+            tv.background = bg
+            val toast = Toast(this)
+            toast.view = tv
+            toast.duration = Toast.LENGTH_LONG
+            toast.setGravity(Gravity.TOP or Gravity.CENTER_HORIZONTAL, 0, dp(48))
+            toast.show()
+        } catch (_: Exception) {}
     }
 
     private fun textView(t: String, size: Float, color: Int, bold: Boolean = false): TextView {
@@ -441,16 +457,16 @@ class MainActivity : Activity() {
         scroll.addView(col)
 
         val orbWrap = FrameLayout(this)
-        val orbSize = dp(150)
+        val orbSize = dp(230)
         val lp = LinearLayout.LayoutParams(orbSize, orbSize)
         lp.topMargin = dp(10)
         orbWrap.layoutParams = lp
 
-        val glow = GlowView(this, PURPLE, PINK)
+        val glow = GlowView(this, 0xFFFF1E3C.toInt(), 0xFF7A0014.toInt())
         orbWrap.addView(glow, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-        val letter = textView("R", 56f, WHITE, true)
+        val letter = textView("🎤", 52f, WHITE, true)
         letter.gravity = Gravity.CENTER
         orbWrap.addView(letter, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -467,17 +483,22 @@ class MainActivity : Activity() {
             anim.start()
         } catch (_: Exception) {}
 
+        orbWrap.setOnClickListener { startVoice() }
         col.addView(orbWrap)
 
-        val greet = textView("Assalamu alaikum, Boss", 22f, WHITE, true)
+        val greet = textView("Hello, BOSS", 22f, WHITE, true)
         greet.gravity = Gravity.CENTER
         greet.setPadding(0, dp(20), 0, dp(4))
         col.addView(greet)
 
-        val sub = textView("Ami Ruqaiya \u2014 tomar smart assistant.", 14f, MUTED)
+        val sub = textView("How can I assist you today?", 14f, MUTED)
         sub.gravity = Gravity.CENTER
         sub.setPadding(0, 0, 0, dp(10))
         col.addView(sub)
+        val status = textView("● Ruqaiya is ready — orb e tap kore bolo", 13f, 0xFFFF4D6D.toInt(), true)
+        status.gravity = Gravity.CENTER
+        status.setPadding(0, dp(2), 0, dp(14))
+        col.addView(status)
 
         col.addView(buildLiveVoiceButton())
 
