@@ -191,7 +191,11 @@ class MainActivity : Activity() {
                 addAiMessage("Assalamu alaikum! Ami Ruqaiya. Ki korte chao? Settings e giye API key add koro, tarpor kotha bolbo.")
             }
         } catch (e: Exception) {
-            toast("Startup problem: " + (e.message ?: "unknown"))
+            val tv = TextView(this)
+            tv.text = "Ruqaiya safe mode\n\n" + e.toString() + "\n\n" + e.stackTraceToString().take(1500)
+            tv.setTextColor(0xFFFFFFFF.toInt()); tv.textSize = 13f; tv.setPadding(40,60,40,40)
+            tv.setBackgroundColor(0xFF07030F.toInt())
+            setContentView(ScrollView(this).apply{ addView(tv) })
         }
     }
 
