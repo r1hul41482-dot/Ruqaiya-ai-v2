@@ -24,6 +24,7 @@ import android.os.BatteryManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.ContactsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognitionListener
@@ -932,6 +933,28 @@ class MainActivity : Activity() {
         }
     }
 
+
+    private fun findContactNumber(person: String): String? {
+        if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
+        val cur = contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " LIKE ?",
+            arrayOf("%" + person + "%"), null) ?: return null
+        var best: String? = null
+        cur.use {
+            while (it.moveToNext()) {
+                val name = it.getString(0) ?: continue
+                var num = (it.getString(1) ?: continue).filter { c -> c.isDigit() }
+                if (num.startsWith("0")) num = num.drop(1)
+                if (num.length == 10) num = "91" + num
+                if (name.equals(person, true)) return num
+                if (best == null) best = num
+            }
+        }
+        return best
+    }
+
     private fun openAppSettings() {
         try {
             val i = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
@@ -1338,22 +1361,36 @@ class MainActivity : Activity() {
                     if (svc == null) "Accessibility off ache boss, plan cholbe na."
                     else {
                         Thread {
+                            val number = findContactNumber(person)
+                            if (number != null) {
+                                ui.post {
+                                    val i = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + number + "?text=" + Uri.encode(msg)))
+                                    i.setPackage("com.whatsapp"); startActivity(i)
+                                }
+                                Thread.sleep(3200)
+                                val scr = svc.screenText().lowercase()
+                                val first = person.split(" ")[0].lowercase()
+                                if (!scr.contains(first) && !scr.contains(number.takeLast(5))) {
+                                    ui.post { speak("Chat khulse boss kintu naam milche na, send korlam na.") }; return@Thread
+                                }
+                                if (doSend) {
+                                    val sent = svc.tapText("Send") || svc.tapText("send")
+                                    ui.post { speak(if (sent) person + " ke pathiye dilam boss: " + msg else "Likha ache boss, Send button khuje pelam na.") }
+                                } else ui.post { speak(person + " er chat e likhe dilam boss: " + msg + ". Send chap dao.") }
+                                return@Thread
+                            }
                             ui.post { openApp("whatsapp") }
                             Thread.sleep(2800)
                             var ok = svc.tapText(person)
                             if (!ok) { Thread.sleep(1500); ok = svc.tapText(person) }
-                            if (!ok) { ui.post { speak(person + " ke WhatsApp e khuje pelam na boss.") }; return@Thread }
+                            if (!ok) { ui.post { speak(person + " ke contact eo pelam na, WhatsApp eo pelam na boss.") }; return@Thread }
                             Thread.sleep(1600)
-                            val typed = svc.typeText(msg)
-                            if (!typed) { ui.post { speak("Chat khulse kintu likhte parlam na boss.") }; return@Thread }
+                            if (!svc.typeText(msg)) { ui.post { speak("Chat khulse kintu likhte parlam na boss.") }; return@Thread }
                             if (doSend) {
                                 Thread.sleep(900)
                                 val sent = svc.tapText("Send") || svc.tapText("send")
-                                ui.post { speak(if (sent) person + " ke pathiye dilam boss: " + msg
-                                    else "Likhechi boss, Send button khuje pelam na.") }
-                            } else {
-                                ui.post { speak(person + " ke likhe dilam boss: " + msg + ". Send chap dao.") }
-                            }
+                                ui.post { speak(if (sent) person + " ke pathiye dilam boss: " + msg else "Likhechi boss, Send button khuje pelam na.") }
+                            } else ui.post { speak(person + " ke likhe dilam boss: " + msg + ". Send chap dao.") }
                         }.start()
                         "Plan sajalam boss: WhatsApp khulbo, " + person + " ke tap, likhbo: " + msg
                     }
