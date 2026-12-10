@@ -127,8 +127,7 @@ class WakeService : Service(), RecognitionListener {
             val lp = WindowManager.LayoutParams(size, size, type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT)
-            lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            lp.y = (24*d).toInt() or Gravity.END
+            lp.gravity = Gravity.BOTTOM or Gravity.END
             lp.x = 40; lp.y = 220
             var downX = 0f; var downY = 0f; var startX = 0; var startY = 0; var moved = false
             v.setOnTouchListener { _, e ->
@@ -212,7 +211,8 @@ class WakeService : Service(), RecognitionListener {
                 WindowManager.LayoutParams.WRAP_CONTENT, type,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT)
-            lp.gravity = Gravity.BOTTOM
+            lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            lp.y = (24*d).toInt()
             wm?.addView(root, lp)
             panel = root
             root.translationY = 300f
