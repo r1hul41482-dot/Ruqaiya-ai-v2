@@ -170,57 +170,70 @@ class WakeService : Service(), RecognitionListener {
             if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) return
             wm = getSystemService(WindowManager::class.java)
             val d = resources.displayMetrics.density
-            val root = LinearLayout(this)
-            root.orientation = LinearLayout.VERTICAL
-            root.gravity = Gravity.CENTER_HORIZONTAL
-            root.setPadding((16*d).toInt(), (10*d).toInt(), (16*d).toInt(), (12*d).toInt())
-            val bg = GradientDrawable()
-            bg.setColor(0xF20A0F1E.toInt())
-            bg.setStroke((2*d).toInt(), 0xFF00E5FF.toInt())
-            bg.cornerRadius = 36*d
-            root.background = bg
-            val title = TextView(this)
-            title.text = "◉ DEVIL • SHUNCHI"
-            title.textSize = 11f
-            title.setTextColor(0xFF9E9EB8.toInt())
-            title.gravity = Gravity.CENTER
+            val root = android.widget.FrameLayout(this)
+            val border = GradientDrawable()
+            border.setColor(0x00000000)
+            border.setStroke((5*d).toInt(), 0xCC7C4DFF.toInt())
+            border.cornerRadius = 36*d
+            root.background = border
+            val box = LinearLayout(this)
+            box.orientation = LinearLayout.VERTICAL
+            box.gravity = Gravity.CENTER_HORIZONTAL
             panelText = TextView(this)
             panelText?.text = "Ji boss, bolo..."
-            panelText?.textSize = 16f
+            panelText?.textSize = 15f
             panelText?.setTextColor(0xFFFFFFFF.toInt())
             panelText?.gravity = Gravity.CENTER
-            panelText?.setPadding(0, (4*d).toInt(), 0, (8*d).toInt())
+            panelText?.setPadding((16*d).toInt(), (8*d).toInt(), (16*d).toInt(), (8*d).toInt())
+            val pill = GradientDrawable()
+            pill.setColor(0xD90A0F1E.toInt())
+            pill.setStroke((1*d).toInt(), 0xFF00E5FF.toInt())
+            pill.cornerRadius = 24*d
+            panelText?.background = pill
+            panelText?.maxWidth = (resources.displayMetrics.widthPixels * 0.85).toInt()
             panelMic = TextView(this)
             panelMic?.text = "🎤"
-            panelMic?.textSize = 22f
+            panelMic?.textSize = 26f
             panelMic?.gravity = Gravity.CENTER
             val micBg = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(0xFF7C4DFF.toInt(), 0xFF00BCD4.toInt()))
+                intArrayOf(0xFF3A0A14.toInt(), 0xFF7C1020.toInt()))
             micBg.shape = GradientDrawable.OVAL
+            micBg.setStroke((2*d).toInt(), 0xFFFF3B5C.toInt())
             panelMic?.background = micBg
-            val ms = (44*d).toInt()
-            panelMic?.layoutParams = LinearLayout.LayoutParams(ms, ms)
-            root.addView(title)
-            root.addView(panelText)
-            root.addView(panelMic)
+            val ms = (64*d).toInt()
+            val micLp = LinearLayout.LayoutParams(ms, ms)
+            micLp.topMargin = (12*d).toInt()
+            panelMic?.layoutParams = micLp
+            box.addView(panelText)
+            box.addView(panelMic)
+            val boxLp = android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT)
+            boxLp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            boxLp.bottomMargin = (84*d).toInt()
+            root.addView(box, boxLp)
             val type = if (Build.VERSION.SDK_INT >= 26)
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else WindowManager.LayoutParams.TYPE_PHONE
             val lp = WindowManager.LayoutParams(
-                (resources.displayMetrics.widthPixels * 0.88).toInt(),
-                WindowManager.LayoutParams.WRAP_CONTENT, type,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT, type,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT)
-            lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            lp.y = (24*d).toInt()
             wm?.addView(root, lp)
             panel = root
-            root.translationY = 300f
-            root.animate().translationY(0f).setDuration(280).start()
-            panelMic?.animate()?.scaleX(1.15f)?.scaleY(1.15f)?.setDuration(500)
-                ?.withEndAction {
-                    panelMic?.animate()?.scaleX(1f)?.scaleY(1f)?.setDuration(500)?.start()
-                }?.start()
+            val pulse = android.animation.ObjectAnimator.ofFloat(panelMic, "scaleX", 1f, 1.18f)
+            pulse.duration = 550
+            pulse.repeatMode = android.animation.ValueAnimator.REVERSE
+            pulse.repeatCount = android.animation.ValueAnimator.INFINITE
+            pulse.start()
+            val pulseY = android.animation.ObjectAnimator.ofFloat(panelMic, "scaleY", 1f, 1.18f)
+            pulseY.duration = 550
+            pulseY.repeatMode = android.animation.ValueAnimator.REVERSE
+            pulseY.repeatCount = android.animation.ValueAnimator.INFINITE
+            pulseY.start()
             if (speakFirst) { sessionOn = true; speakThenListen() }
         } catch (_: Exception) {}
     }

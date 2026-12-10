@@ -1255,7 +1255,7 @@ class MainActivity : Activity() {
         var lower = raw.lowercase(Locale.ROOT)
         val bnMap = mapOf(
             "ওপেন" to "open", "খোলো" to "kholo", "খুলো" to "kholo", "খোল" to "kholo",
-            "চালু" to "open", "হোয়াটসঅ্যাপ" to "whatsapp", "হোয়াটস অ্যাপ" to "whatsapp",
+            "চালু" to "open", "ওপেন" to "open", "খোলো" to "kholo", "খুলো" to "kholo", "হোয়াটসঅ্যাপ" to "whatsapp", "হোয়াটস অ্যাপ" to "whatsapp",
             "ইউটিউব" to "youtube", "ক্যামেরা" to "camera", "ক্রোম" to "chrome",
             "সেটিংস" to "settings", "টর্চ" to "torch", "জ্বালাও" to "on", "জালাও" to "on",
             "বন্ধ" to "off", "নিভাও" to "off", "ব্যাটারি" to "battery",
