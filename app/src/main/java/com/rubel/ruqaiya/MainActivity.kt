@@ -1320,11 +1320,13 @@ class MainActivity : Activity() {
                 lower == "home" -> doAccessibility("home")
                 lower == "recent" || lower == "recent apps" -> doAccessibility("recent")
                 // PLANNER: whatsapp e maa ke bolo ami aschi
-                Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao)\\s+(.+)").find(lower) != null -> {
-                    val m = Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao)\\s+(.+)").find(lower)!!
+                (Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao)\\s+(.+)").find(lower) != null ||
+                Regex("tap\\s+(.+?)\\s+send\\s+(.+?)(?:\\s+message)?$").find(lower) != null) -> {
+                    val m = Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao)\\s+(.+)").find(lower)
+                        ?: Regex("tap\\s+(.+?)\\s+send\\s+(.+?)(?:\\s+message)?$").find(lower)!!
                     val person = m.groupValues[1].trim()
                     var msg = m.groupValues[2].trim()
-                    val doSend = msg.contains("pathiye dao") || msg.contains("send koro")
+                    val doSend = msg.contains("pathiye dao") || msg.contains("send koro") || lower.contains(" tap ")
                     msg = msg.replace("pathiye dao","").replace("send koro","").trim()
                     val svc = ControlService.instance
                     if (svc == null) "Accessibility off ache boss, plan cholbe na."
