@@ -1342,6 +1342,25 @@ class MainActivity : Activity() {
                 lower == "back" -> doAccessibility("back")
                 lower == "home" -> doAccessibility("home")
                 lower == "recent" || lower == "recent apps" -> doAccessibility("recent")
+                // C3 CALL: maa ke call koro / call My Mom
+                (lower.contains("call") || lower.contains("phone koro") || lower.contains("call koro") || lower.contains("call dao")) && !lower.contains("whatsapp") -> {
+                    val pats = listOf(
+                        Regex("(.+?)\\s+ke\\s+(?:call|phone)\\s*(?:koro|dao|lagao)?"),
+                        Regex("call\\s+(.+)"),
+                        Regex("(.+?)\\s+(?:call|phone)\\s+(?:koro|dao|lagao)"))
+                    val found = pats.firstNotNullOfOrNull { it.find(lower) }
+                    if (found == null) return "Boss kar ke call korbo bujhlam na. Bolo: My Mom ke call koro"
+                    val person = found.groupValues[1].trim().removePrefix("please ").trim()
+                    val number = findContactNumber(person)
+                    if (number == null) "Boss " + person + " ke contact e pelam na, call lagate parlam na."
+                    else if (checkSelfPermission(Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
+                        startActivity(Intent(Intent.ACTION_CALL, Uri.parse("tel:+" + number)))
+                        person + " ke call lagalam boss."
+                    } else {
+                        startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:+" + number)))
+                        "Call permission nai boss, dialer e number bosiye dilam: " + person
+                    }
+                }
                 // PLANNER: whatsapp e maa ke bolo ami aschi
                 lower.contains("whatsapp") && (lower.contains("bolo") || lower.contains("send") || lower.contains("message") || lower.contains("pathao")) -> {
                     val pats = listOf(
