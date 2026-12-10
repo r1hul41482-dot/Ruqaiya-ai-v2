@@ -41,6 +41,11 @@ object DevilBrain {
    return "Boss $n neon theme on! App ta ekbar bondho kore abar khulo, pura UI $n hoye jabe."}
   return null }
  fun accent(p:SharedPreferences):Int=(THEMES[p.getString("ruqaiya_theme","purple")]?:0xFFA855F7).toInt()
+
+ fun dark(p:SharedPreferences,level:Int):Int{
+  val a=accent(p); val r=(a shr 16 and 255);val g=(a shr 8 and 255);val b=(a and 255)
+  val f=if(level==0)0.06 else 0.14
+  return (0xFF shl 24) or ((r*f).toInt() shl 16) or ((g*f).toInt() shl 8) or (b*f).toInt() }
  fun moodReply(p:SharedPreferences,raw:String):String?{
   val l=raw.lowercase().trim()
   val moods=listOf("friendly","teacher","care","playful","strict","calm","funny","motivator","listener","boss mode")

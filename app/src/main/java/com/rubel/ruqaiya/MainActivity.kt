@@ -57,11 +57,11 @@ import java.util.Locale
 class MainActivity : Activity() {
 
     // ---------- palette ----------
-    private val BG = 0xFF07030F.toInt()
-    private val CARD = 0xFF150A24.toInt()
+    private val BG: Int get() = DevilBrain.dark(prefs,0)
+    private val CARD: Int get() = DevilBrain.dark(prefs,1)
     private val STROKE: Int get() = DevilBrain.accent(prefs)
-    private val PURPLE = 0xFF7C3AED.toInt()
-    private val PINK = 0xFFEC4899.toInt()
+    private val PURPLE = CYAN
+    private val PINK = CYAN
     private val CYAN: Int get() = DevilBrain.accent(prefs)
     private val WHITE = 0xFFFFFFFF.toInt()
     private val SOFT = 0xFFE6EDF7.toInt()
@@ -311,7 +311,7 @@ class MainActivity : Activity() {
             val bg = GradientDrawable()
             bg.setColor(0xE6051226.toInt())
             bg.cornerRadius = dp(24).toFloat()
-            bg.setStroke(dp(2), 0xFFC084FC.toInt())
+            bg.setStroke(dp(2), CYAN)
             tv.background = bg
             val toast = Toast(this)
             toast.view = tv
@@ -495,7 +495,7 @@ class MainActivity : Activity() {
         sub.gravity = Gravity.CENTER
         sub.setPadding(0, 0, 0, dp(10))
         col.addView(sub)
-        val status = textView("Tap to Talk", 13f, 0xFFC084FC.toInt(), true)
+        val status = textView("Tap to Talk", 13f, CYAN, true)
         status.gravity = Gravity.CENTER
         status.setPadding(0, dp(2), 0, dp(14))
         col.addView(status)
@@ -952,7 +952,7 @@ class MainActivity : Activity() {
 
                 val btn = textView("ON", 11f, CYAN, true)
                 btn.setPadding(dp(10), dp(4), dp(10), dp(4))
-                btn.background = rounded(0xFF150A24.toInt(), 12, CYAN, 1)
+                btn.background = rounded(CARD, 12, CYAN, 1)
                 btn.setOnClickListener {
                     try {
                         if (item.runtime) requestPerm(item.perm)
@@ -1276,7 +1276,7 @@ class MainActivity : Activity() {
     private fun buildNav(): LinearLayout {
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
-        nav.setBackgroundColor(0xFF0D0618.toInt())
+        nav.setBackgroundColor(CARD)
         nav.setPadding(dp(6), dp(8), dp(6), dp(10))
 
         val items = listOf("home" to "⌂\nHome", "chat" to "💬\nChat", "voice" to "●", "history" to "◷\nHistory", "settings" to "⚙\nSettings")
@@ -2157,7 +2157,7 @@ class MainActivity : Activity() {
                 paint.style = Paint.Style.FILL
 
                 // solid inner disc
-                paint.color = if (running) 0xFF7C3AED.toInt() else 0xFF2E1065.toInt()
+                paint.color = if (running) CYAN else 0xFF2E1065.toInt()
                 canvas.drawCircle(cx, cy, base * 0.52f, paint)
             } catch (_: Exception) {}
         }
