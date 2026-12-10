@@ -56,7 +56,7 @@ class WakeService : Service(), RecognitionListener {
                 android.widget.Toast.makeText(this@WakeService, reply, android.widget.Toast.LENGTH_LONG).show()
                 if (sessionOn) {
                     val wait = (1800 + reply.length * 75).coerceAtMost(7000).toLong()
-                    handler.postDelayed({ if (sessionOn && panel != null) listenCommand() }, wait)
+                    panelText?.text = reply + "\nShunchi boss..."
                 }
             }
         }
@@ -157,10 +157,7 @@ class WakeService : Service(), RecognitionListener {
                     }
                     MotionEvent.ACTION_UP -> {
                         if (!moved) {
-                            val i = Intent(this, MainActivity::class.java)
-                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                            i.putExtra("wake", true)
-                            startActivity(i)
+                            showPanel()
                         }
                         true
                     }
@@ -269,8 +266,8 @@ class WakeService : Service(), RecognitionListener {
             }
             tts2?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
-                override fun onDone(id: String?) { handler.post { listenCommand() } }
-                override fun onError(id: String?) { handler.post { listenCommand() } }
+                override fun onDone(id: String?) { handler.post { Thread { startListening() }.start() } }
+                override fun onError(id: String?) { handler.post { Thread { startListening() }.start() } }
             })
             tts2?.speak("Ji boss, bolo", TextToSpeech.QUEUE_FLUSH, null, "wake1")
         } catch (_: Exception) { listenCommand() }
@@ -363,7 +360,8 @@ class WakeService : Service(), RecognitionListener {
             val dir = File(filesDir, "vosk-model-small-en-us-0.15")
             if (!dir.exists()) { stopSelf(); return }
             if (model == null) model = Model(dir.absolutePath)
-            val rec = Recognizer(model, 16000.0f, "[\"hey devil\", \"devil\", \"[unk]\"]")
+            val rec = if (sessionOn) Recognizer(model, 16000.0f)
+            else Recognizer(model, 16000.0f, "[\"hey devil\", \"devil\", \"[unk]\"]")
             speech = SpeechService(rec, 16000.0f)
             speech?.startListening(this)
         } catch (_: Exception) {}
@@ -380,8 +378,28 @@ class WakeService : Service(), RecognitionListener {
         }
     }
 
-    override fun onResult(hypothesis: String?) { checkWake(hypothesis ?: "") }
-    override fun onPartialResult(hypothesis: String?) {}
+    override fun onResult(hypothesis: String?) {
+        val clean = (hypothesis ?: "").substringAfter("\"text\" : \"", "").substringBefore("\"").trim()
+        if (!sessionOn) { checkWake(hypothesis ?: ""); return }
+        if (muted || clean.isEmpty()) return
+        handler.post {
+            panelText?.text = clean
+            if (clean.contains("mic off") || clean.contains("stop listening")) {
+                sessionOn = false; hidePanel()
+                Thread { startListening() }.start()
+                return@post
+            }
+            val i = Intent(this, MainActivity::class.java)
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            i.putExtra("command", clean)
+            startActivity(i)
+        }
+    }
+    override fun onPartialResult(hypothesis: String?) {
+        if (!sessionOn || muted) return
+        val part = (hypothesis ?: "").substringAfter("\"partial\" : \"", "").substringBefore("\"").trim()
+        if (part.isNotEmpty()) handler.post { panelText?.text = part }
+    }
     override fun onFinalResult(hypothesis: String?) {}
     override fun onError(exception: Exception?) {
         handler.postDelayed({ if (!waking) Thread { startListening() }.start() }, 2000)
