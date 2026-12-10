@@ -39,6 +39,7 @@ class WakeService : Service(), RecognitionListener {
     private val handler = Handler(Looper.getMainLooper())
     private var waking = false
     private var sessionOn = false
+    private var muted = false
     private var orb: TextView? = null
     private var panel: android.view.View? = null
     private var panelText: TextView? = null
@@ -69,6 +70,14 @@ class WakeService : Service(), RecognitionListener {
             getSharedPreferences("ruqaiya", MODE_PRIVATE).edit().putBoolean("hey_ruqaiya", false).apply()
             stopSelf(); return START_NOT_STICKY
         }
+        if (intent?.action == "MUTE_WAKE") {
+            muted = !muted
+            panelText?.text = if (muted) "Muted boss 🔇" else "Shunchi boss..."
+            panelMic?.text = if (muted) "🔇" else "🎤"
+            startForegroundNotif()
+            if (!muted && sessionOn) handler.postDelayed({ listenCommand() }, 400)
+            return START_STICKY
+        }
         startForegroundNotif()
         try {
             val f = IntentFilter("com.rubel.ruqaiya.PANEL_REPLY")
@@ -94,7 +103,11 @@ class WakeService : Service(), RecognitionListener {
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentIntent(open)
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "STOP",
+            .addAction(android.R.drawable.ic_lock_silent_mode, if (muted) "UNMUTE" else "MUTE",
+                PendingIntent.getService(this, 8,
+                    Intent(this, WakeService::class.java).setAction("MUTE_WAKE"),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "END",
                 PendingIntent.getService(this, 9,
                     Intent(this, WakeService::class.java).setAction("STOP_WAKE"),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
@@ -263,11 +276,21 @@ class WakeService : Service(), RecognitionListener {
         } catch (_: Exception) { listenCommand() }
     }
 
+    private fun beepMute(on: Boolean) {
+        try {
+            val am = getSystemService(AudioManager::class.java)
+            val dir = if (on) AudioManager.ADJUST_MUTE else AudioManager.ADJUST_UNMUTE
+            am.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, dir, 0)
+            am.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, 0)
+        } catch (_: Exception) {}
+    }
+
     private fun listenCommand() {
+        if (muted) { panelText?.text = "Muted boss 🔇 notification theke unmute koro"; return }
         try {
             val sr = SpeechRecognizer.createSpeechRecognizer(this)
             sr.setRecognitionListener(object : SRListener {
-                override fun onReadyForSpeech(p: Bundle?) { panelText?.text = "Shunchi boss..." }
+                override fun onReadyForSpeech(p: Bundle?) { handler.postDelayed({ beepMute(false) }, 350); panelText?.text = "Shunchi boss..." }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(r: Float) {}
                 override fun onBufferReceived(b: ByteArray?) {}
@@ -330,6 +353,7 @@ class WakeService : Service(), RecognitionListener {
             i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
+            beepMute(true)
             sr.startListening(i)
         } catch (_: Exception) {}
     }
@@ -352,7 +376,7 @@ class WakeService : Service(), RecognitionListener {
             waking = true
             try { speech?.stop() } catch (_: Exception) {}
             handler.post { showPanel() }
-            handler.postDelayed({ waking = false; hideOrb(); if (!sessionOn) Thread { startListening() }.start() }, 25000)
+            waking = false
         }
     }
 
