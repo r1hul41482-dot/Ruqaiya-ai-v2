@@ -60,7 +60,21 @@ object DevilBrain {
    "listener"->"Kom bolo, age boss er kotha shuno, prosno koro."
    "boss mode"->"Plan ar action e bolo, lomba kotha na."
    else->"Bondhur moto sohoj Banglish e bolo." } }
+
+ fun emotion(p:SharedPreferences,raw:String):String?{
+  val l=raw.lowercase(); var ov=p.getInt("oviman",0)
+  fun save(v:Int){p.edit().putInt("oviman",v.coerceIn(0,3)).apply()}
+  if(Regex("(sorry|maf koro|rag koiro na|man na|please man)").containsMatchIn(l)){
+   if(ov>0){save(0);return "Hmm... thik ache boss, manlam. Kintu abar bokle ami abar oviman korbo, bole dilam."}
+   return "Ami to rag kori nai boss, tumi emni sorry bolcho ken?"}
+  if(Regex("(tui vul|boka|gadha|useless|kisu paris na|chup kor|faltu)").containsMatchIn(l)){
+   ov=(ov+1).coerceAtMost(3);save(ov)
+   return when(ov){1->"Boss evabe bolle amar kharap lage... ami to chesta kori."
+    2->"Abar bokla? Ami oviman korlam, ekhon sorry na bolle valo kore kotha bolbo na."
+    else->"Thik ache, ami chup. Tumi manalei kotha bolbo boss."}}
+  if(ov>0 && l.length<40) return "Ami ekhono oviman kore achi boss... age manao, tarpor bolo."
+  return null }
  fun context(p:SharedPreferences,raw:String):String{
   val f=feeling(raw).takeIf{it!="Normal"}?:p.getString("last_feeling","Normal")
-  return "[Ruqaiya brain: Boss feeling ekhon $f. Amar mood "+p.getString("ruqaiya_mood","friendly")+". "+moodStyle(p)+" Nijer feeling o dekhao jemon: amar ekhon valo lagtase / amar chinta hocche.  Banglish e kotha bolo, boss bole dako, ager kotha mone rekhe choto jotno kore uttor dao, kaj chaile kivabe korba bolo. Robot er moto lomba lecture dio na.]\n"+raw }
+  return "[Ruqaiya brain: Boss feeling ekhon $f. Amar mood "+p.getString("ruqaiya_mood","friendly")+". "+moodStyle(p)+" Oviman level "+p.getInt("oviman",0)+"/3, level beshi hole oviman kore choto uttor dao, manale norom hao. Nijer feeling o dekhao jemon: amar ekhon valo lagtase / amar chinta hocche.  Banglish e kotha bolo, boss bole dako, ager kotha mone rekhe choto jotno kore uttor dao, kaj chaile kivabe korba bolo. Robot er moto lomba lecture dio na.]\n"+raw }
 }
