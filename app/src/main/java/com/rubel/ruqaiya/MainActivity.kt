@@ -1320,12 +1320,18 @@ class MainActivity : Activity() {
                 lower == "home" -> doAccessibility("home")
                 lower == "recent" || lower == "recent apps" -> doAccessibility("recent")
                 // PLANNER: whatsapp e maa ke bolo ami aschi
-                (Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao)\\s+(.+)").find(lower) != null ||
-                Regex("tap\\s+(.+?)\\s+send\\s+(.+?)(?:\\s+message)?$").find(lower) != null) -> {
-                    val m = Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao)\\s+(.+)").find(lower)
-                        ?: Regex("tap\\s+(.+?)\\s+send\\s+(.+?)(?:\\s+message)?$").find(lower)!!
-                    val person = m.groupValues[1].trim()
-                    var msg = m.groupValues[2].trim()
+                lower.contains("whatsapp") && (lower.contains("bolo") || lower.contains("send") || lower.contains("message") || lower.contains("pathao")) -> {
+                    val pats = listOf(
+                        Regex("(?:whatsapp e\s+)?(.+?)\s+ke\s+(?:bolo|message dao|likhe dao|pathao)\s+(.+)"),
+                        Regex("tap\s+(.+?)\s+send\s+(.+?)(?:\s+message)?$"),
+                        Regex("send\s+(.+?)\s+to\s+(.+)"),
+                        Regex("(.+?)\s+ke\s+message\s+(.+)"))
+                    val found = pats.firstNotNullOfOrNull { it.find(lower) }
+                    if (found == null) return "Boss kar ke ki pathabo bujhlam na. Bolo: whatsapp e maa ke bolo ami aschi"
+                    val swap = lower.indexOf("send") in 0 until lower.indexOf(" to ")
+                    val m = found
+                    val person = (if (swap) m.groupValues[2] else m.groupValues[1]).trim()
+                    var msg = (if (swap) m.groupValues[1] else m.groupValues[2]).trim()
                     val doSend = msg.contains("pathiye dao") || msg.contains("send koro") || lower.contains(" tap ")
                     msg = msg.replace("pathiye dao","").replace("send koro","").trim()
                     val svc = ControlService.instance
