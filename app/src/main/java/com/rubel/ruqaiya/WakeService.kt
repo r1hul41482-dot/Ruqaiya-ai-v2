@@ -49,7 +49,7 @@ class WakeService : Service(), RecognitionListener {
         override fun onReceive(c: Context?, i: Intent?) {
             val reply = i?.getStringExtra("reply") ?: return
             handler.post {
-                if (panel == null) showPanel(false)
+                
                 panelText?.textSize = 17f
                 panelText?.text = reply
                 panelMic?.text = "🎤"
@@ -185,7 +185,7 @@ class WakeService : Service(), RecognitionListener {
                 intArrayOf(0xFF06222E.toInt(), 0xFF020A10.toInt()))
             root.background = bgGrad
             val orbBig = TextView(this)
-            orbBig.text = "R"
+            orbBig.text = ""
             orbBig.textSize = 64f
             orbBig.setTextColor(0xFFFFFFFF.toInt())
             orbBig.gravity = Gravity.CENTER
@@ -225,7 +225,7 @@ class WakeService : Service(), RecognitionListener {
             pill.setColor(0xD90A0F1E.toInt())
             pill.setStroke((1*d).toInt(), 0xFF00E5FF.toInt())
             pill.cornerRadius = 24*d
-            panelText?.background = pill
+            panelText?.background = null
             panelText?.maxWidth = (resources.displayMetrics.widthPixels * 0.85).toInt()
             panelMic = TextView(this)
             panelMic?.text = "🎤"
@@ -260,14 +260,14 @@ class WakeService : Service(), RecognitionListener {
                 b.setOnClickListener { act() }
                 return b
             }
-            btnRow.addView(mkBtn("🎤 Mute") {
+            btnRow.addView(mkBtn("🎤") {
                 muted = !muted
                 panelText?.text = if (muted) "Muted" else "Listening..."
                 panelMic?.text = if (muted) "🔇" else "🎤"
                 startForegroundNotif()
             })
-            btnRow.addView(mkBtn("▾ Minimize") { hidePanel(); showOrb() })
-            btnRow.addView(mkBtn("✕ End") {
+            btnRow.addView(mkBtn("▾") { hidePanel(); showOrb() })
+            btnRow.addView(mkBtn("✕") {
                 sessionOn = false; muted = false
                 hidePanel(); showOrb()
                 Thread { startListening() }.start()
@@ -325,8 +325,8 @@ class WakeService : Service(), RecognitionListener {
             }
             tts2?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(id: String?) {}
-                override fun onDone(id: String?) { handler.post { Thread { startListening() }.start() } }
-                override fun onError(id: String?) { handler.post { Thread { startListening() }.start() } }
+                override fun onDone(id: String?) { handler.post { listenCommand() } }
+                override fun onError(id: String?) { handler.post { listenCommand() } }
             })
             tts2?.speak("Ji boss, bolo", TextToSpeech.QUEUE_FLUSH, null, "wake1")
         } catch (_: Exception) { listenCommand() }
@@ -346,7 +346,7 @@ class WakeService : Service(), RecognitionListener {
         try {
             val sr = SpeechRecognizer.createSpeechRecognizer(this)
             sr.setRecognitionListener(object : SRListener {
-                override fun onReadyForSpeech(p: Bundle?) { handler.postDelayed({ beepMute(false) }, 350); panelText?.text = "Shunchi boss..." }
+                override fun onReadyForSpeech(p: Bundle?) { handler.postDelayed({ beepMute(false) }, 350); panelText?.text = "Listening..." }
                 override fun onBeginningOfSpeech() {}
                 override fun onRmsChanged(r: Float) {}
                 override fun onBufferReceived(b: ByteArray?) {}
@@ -354,8 +354,8 @@ class WakeService : Service(), RecognitionListener {
                 override fun onError(e: Int) {
                     try { sr.destroy() } catch (_: Exception) {}
                     if (sessionOn) {
-                        panelText?.text = "Shunchi boss, bolo..."
-                        handler.postDelayed({ if (sessionOn && panel != null) listenCommand() }, 700)
+                        panelText?.text = "Listening..."
+                        handler.postDelayed({ if (sessionOn) listenCommand() }, 700)
                     } else {
                         panelText?.text = "Shunlam na boss"
                         handler.postDelayed({ hidePanel() }, 1500)
@@ -384,13 +384,13 @@ class WakeService : Service(), RecognitionListener {
                         i.putExtra("command", said)
                         startActivity(i)
                         // Lia-style: kaj korte korte abar porer command shunbe
-                        panelText?.text = "Kaj korchi boss, porer ta bolo..."
+                        panelText?.text = "Thinking..."
                         handler.postDelayed({
-                            if (sessionOn && panel != null) listenCommand()
+                            if (sessionOn) listenCommand()
                         }, 4500)
                     } else if (sessionOn) {
                         handler.postDelayed({
-                            if (sessionOn && panel != null) listenCommand()
+                            if (sessionOn) listenCommand()
                         }, 700)
                     }
                 }
