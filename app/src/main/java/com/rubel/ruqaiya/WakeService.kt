@@ -40,7 +40,7 @@ class WakeService : Service(), RecognitionListener {
     private var waking = false
     private var sessionOn = false
     private var orb: TextView? = null
-    private var panel: LinearLayout? = null
+    private var panel: android.view.View? = null
     private var panelText: TextView? = null
     private var panelMic: TextView? = null
     private var tts2: TextToSpeech? = null
