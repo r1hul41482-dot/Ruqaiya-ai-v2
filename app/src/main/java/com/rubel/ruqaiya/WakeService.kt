@@ -304,6 +304,15 @@ class WakeService : Service(), RecognitionListener {
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NO_ANIMATION)
                         i.putExtra("command", said)
                         startActivity(i)
+                        // Lia-style: kaj korte korte abar porer command shunbe
+                        panelText?.text = "Kaj korchi boss, porer ta bolo..."
+                        handler.postDelayed({
+                            if (sessionOn && panel != null) listenCommand()
+                        }, 4500)
+                    } else if (sessionOn) {
+                        handler.postDelayed({
+                            if (sessionOn && panel != null) listenCommand()
+                        }, 700)
                     }
                 }
                 override fun onPartialResults(p: Bundle?) {
