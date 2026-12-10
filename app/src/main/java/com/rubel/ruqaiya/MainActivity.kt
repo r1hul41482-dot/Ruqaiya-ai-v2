@@ -57,12 +57,12 @@ import java.util.Locale
 class MainActivity : Activity() {
 
     // ---------- palette ----------
-    private val BG: Int get() = DevilBrain.dark(prefs,0)
-    private val CARD: Int get() = DevilBrain.dark(prefs,1)
-    private val STROKE: Int get() = DevilBrain.accent(prefs)
+    private val BG: Int get() = try{DevilBrain.dark(prefs,0)}catch(_:Exception){0xFF07030F.toInt()}
+    private val CARD: Int get() = try{DevilBrain.dark(prefs,1)}catch(_:Exception){0xFF150A24.toInt()}
+    private val STROKE: Int get() = try{DevilBrain.accent(prefs)}catch(_:Exception){0xFF7C3AED.toInt()}
     private val PURPLE = CYAN
     private val PINK = CYAN
-    private val CYAN: Int get() = DevilBrain.accent(prefs)
+    private val CYAN: Int get() = try{DevilBrain.accent(prefs)}catch(_:Exception){0xFFA855F7.toInt()}
     private val WHITE = 0xFFFFFFFF.toInt()
     private val SOFT = 0xFFE6EDF7.toInt()
     private val MUTED = 0xFF8A94A6.toInt()
@@ -456,7 +456,7 @@ class MainActivity : Activity() {
         col.setPadding(dp(20), dp(24), dp(20), dp(24))
         scroll.addView(col)
 
-        val head = textView("◉  Ruqaiya AI        Mood: "+DevilBrain.moodName(prefs), 15f, CYAN, true)
+        val head = textView("◉  Ruqaiya AI        Mood: "+(try{DevilBrain.moodName(prefs)}catch(_:Exception){"normal"}), 15f, CYAN, true)
         head.gravity = Gravity.CENTER; head.setPadding(0,0,0,dp(6))
         head.background = rounded(CARD, 18, STROKE, 1); col.addView(head,
             LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -592,9 +592,9 @@ class MainActivity : Activity() {
         wrap.orientation = LinearLayout.VERTICAL
         wrap.setBackgroundColor(BG)
 
-        val chead = textView("◉  Ruqaiya AI\n     ● Online  •  Mood: "+DevilBrain.moodName(prefs), 16f, WHITE, true)
+        val chead = textView("◉  Ruqaiya AI\n     ● Online  •  Mood: "+(try{DevilBrain.moodName(prefs)}catch(_:Exception){"normal"}), 16f, WHITE, true)
         chead.setPadding(dp(16),dp(12),dp(16),dp(12))
-        chead.background = rounded(CARD, 0, STROKE, 1)
+        chead.background = rounded(CARD, 1, STROKE, 1)
         wrap.addView(chead, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         chatScroll = ScrollView(this)
         chatList = LinearLayout(this)
