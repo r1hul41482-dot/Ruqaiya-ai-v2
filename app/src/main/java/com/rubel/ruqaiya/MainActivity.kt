@@ -456,6 +456,10 @@ class MainActivity : Activity() {
         col.setPadding(dp(20), dp(24), dp(20), dp(24))
         scroll.addView(col)
 
+        val head = textView("◉  Ruqaiya AI        Mood: "+DevilBrain.moodName(prefs), 15f, CYAN, true)
+        head.gravity = Gravity.CENTER; head.setPadding(0,0,0,dp(6))
+        head.background = rounded(CARD, 18, STROKE, 1); col.addView(head,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val orbWrap = FrameLayout(this)
         val orbSize = dp(230)
         val lp = LinearLayout.LayoutParams(orbSize, orbSize)
@@ -466,7 +470,7 @@ class MainActivity : Activity() {
         orbWrap.addView(glow, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-        val letter = textView("🎤", 52f, WHITE, true)
+        val letter = textView("R", 64f, WHITE, true)
         letter.gravity = Gravity.CENTER
         orbWrap.addView(letter, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -486,12 +490,12 @@ class MainActivity : Activity() {
         orbWrap.setOnClickListener { startVoice() }
         col.addView(orbWrap)
 
-        val greet = textView("Hi, I'm Ruqaiya ♡", 22f, WHITE, true)
+        val greet = textView("Hi boss, ami Ruqaiya", 22f, WHITE, true)
         greet.gravity = Gravity.CENTER
         greet.setPadding(0, dp(20), 0, dp(4))
         col.addView(greet)
 
-        val sub = textView("Always here for you ♡", 14f, MUTED)
+        val sub = textView("Rag, oviman, moja sob niye achi", 14f, MUTED)
         sub.gravity = Gravity.CENTER
         sub.setPadding(0, 0, 0, dp(10))
         col.addView(sub)
@@ -532,14 +536,15 @@ class MainActivity : Activity() {
         cards.orientation = LinearLayout.HORIZONTAL
         cards.setPadding(0, dp(14), 0, dp(18))
         for ((icon, name, sub2) in listOf(
-            Triple("💬", "Chat", "Get instant answers"),
-            Triple("🖼", "Create Image", "Photos into sketches"),
-            Triple("📄", "Write", "Notes, code, content"))) {
+            Triple("💬", "WhatsApp", "whatsapp kholo"),
+            Triple("🥺", "Mon kharap", "mon kharap"),
+            Triple("🎓", "English", "english shikhao"),
+            Triple("🎨", "Theme", "theme blue"))) {
             val card = textView("$icon\n$name\n$sub2", 12f, SOFT, true)
             card.gravity = Gravity.CENTER
             card.setPadding(dp(6), dp(16), dp(6), dp(16))
             card.background = rounded(CARD, 20, STROKE, 1)
-            card.setOnClickListener { showScreen("chat") }
+            card.setOnClickListener { showScreen("chat"); handleUserInput(sub2) }
             val clp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             clp.leftMargin = dp(4); clp.rightMargin = dp(4)
             cards.addView(card, clp)
@@ -587,6 +592,10 @@ class MainActivity : Activity() {
         wrap.orientation = LinearLayout.VERTICAL
         wrap.setBackgroundColor(BG)
 
+        val chead = textView("◉  Ruqaiya AI\n     ● Online  •  Mood: "+DevilBrain.moodName(prefs), 16f, WHITE, true)
+        chead.setPadding(dp(16),dp(12),dp(16),dp(12))
+        chead.background = rounded(CARD, 0, STROKE, 1)
+        wrap.addView(chead, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         chatScroll = ScrollView(this)
         chatList = LinearLayout(this)
         chatList.orientation = LinearLayout.VERTICAL
@@ -641,7 +650,7 @@ class MainActivity : Activity() {
         bar.setBackgroundColor(BG)
 
         inputField = EditText(this)
-        inputField.hint = "Kichu likho..."
+        inputField.hint = "Message Ruqaiya..."
         inputField.setTextColor(WHITE)
         inputField.setHintTextColor(MUTED)
         inputField.textSize = 15f
@@ -708,6 +717,8 @@ class MainActivity : Activity() {
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
 
+        val who = textView(if (isUser) "Boss" else "◉ Ruqaiya", 11f, CYAN, true)
+        who.setPadding(dp(6),0,dp(6),dp(2)); col.addView(who)
         val bubble = TextView(this)
         bubble.text = text
         bubble.setTextColor(if (isUser) WHITE else SOFT)
@@ -1279,7 +1290,7 @@ class MainActivity : Activity() {
         nav.setBackgroundColor(CARD)
         nav.setPadding(dp(6), dp(8), dp(6), dp(10))
 
-        val items = listOf("home" to "⌂\nHome", "chat" to "💬\nChat", "voice" to "●", "history" to "◷\nHistory", "settings" to "⚙\nSettings")
+        val items = listOf("home" to "⌂\nHome", "chat" to "💬\nChat", "voice" to "◉", "history" to "✦\nDiscover", "settings" to "⚙\nSettings")
         for ((id, label) in items) {
             val tv = textView(label, if (id == "voice") 34f else 12f, if (id == "voice") CYAN else MUTED, true)
             tv.gravity = Gravity.CENTER
