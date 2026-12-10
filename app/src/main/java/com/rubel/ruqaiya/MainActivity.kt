@@ -1281,7 +1281,7 @@ class MainActivity : Activity() {
                 lower.contains("youtube") && (lower.contains("kholo") || lower.contains("open")) -> {
                     openApp("youtube"); "YouTube kholchi."
                 }
-                lower.contains("whatsapp") && (lower.contains("kholo") || lower.contains("open")) -> {
+                lower.contains("whatsapp") && (lower.contains("kholo") || lower.contains("open")) && !lower.contains("send") && !lower.contains("tap") && !lower.contains("bolo") && !lower.contains("message") && !lower.contains("pathao") -> {
                     openApp("whatsapp"); "WhatsApp kholchi."
                 }
                 lower.contains("camera") && (lower.contains("kholo") || lower.contains("open")) -> {
