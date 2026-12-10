@@ -413,7 +413,7 @@ class MainActivity : Activity() {
     // ================= live voice button =================
     private fun buildLiveVoiceButton(): FrameLayout {
         val wrap = FrameLayout(this)
-        val size = dp(120)
+        val size = dp(150)
         val lp = LinearLayout.LayoutParams(size, size)
         lp.topMargin = dp(18)
         wrap.layoutParams = lp
@@ -422,7 +422,7 @@ class MainActivity : Activity() {
         wrap.addView(pulse, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-        val label = textView("LIVE\nVOICE", 12f, WHITE, true)
+        val label = textView("🎤", 34f, WHITE, true)
         label.gravity = Gravity.CENTER
         wrap.addView(label, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -439,7 +439,7 @@ class MainActivity : Activity() {
         try {
             for (i in liveButtons.indices) {
                 val on = liveVoiceOn
-                liveLabels[i].text = if (on) "STOP" else "LIVE\nVOICE"
+                liveLabels[i].text = if (on) "⏹" else "🎤"
                 liveLabels[i].setTextColor(if (on) WHITE else SOFT)
                 if (on) livePulses[i].startPulse() else livePulses[i].stopPulse()
             }
@@ -486,16 +486,16 @@ class MainActivity : Activity() {
         orbWrap.setOnClickListener { startVoice() }
         col.addView(orbWrap)
 
-        val greet = textView("Hello, BOSS", 22f, WHITE, true)
+        val greet = textView("Hi, I'm Ruqaiya ♡", 22f, WHITE, true)
         greet.gravity = Gravity.CENTER
         greet.setPadding(0, dp(20), 0, dp(4))
         col.addView(greet)
 
-        val sub = textView("How can I assist you today?", 14f, MUTED)
+        val sub = textView("Always here for you ♡", 14f, MUTED)
         sub.gravity = Gravity.CENTER
         sub.setPadding(0, 0, 0, dp(10))
         col.addView(sub)
-        val status = textView("● Ruqaiya is ready — orb e tap kore bolo", 13f, 0xFFFF4D6D.toInt(), true)
+        val status = textView("Tap to Talk", 13f, 0xFFFF4D6D.toInt(), true)
         status.gravity = Gravity.CENTER
         status.setPadding(0, dp(2), 0, dp(14))
         col.addView(status)
@@ -506,6 +506,45 @@ class MainActivity : Activity() {
         liveHint.gravity = Gravity.CENTER
         liveHint.setPadding(0, dp(6), 0, dp(18))
         col.addView(liveHint)
+
+        val askBar = LinearLayout(this)
+        askBar.orientation = LinearLayout.HORIZONTAL
+        askBar.gravity = Gravity.CENTER_VERTICAL
+        askBar.setPadding(dp(6), dp(4), dp(6), dp(4))
+        askBar.background = rounded(CARD, 28, STROKE, 1)
+        val ask = EditText(this)
+        ask.hint = "✦  Ask me anything..."
+        ask.setTextColor(WHITE); ask.setHintTextColor(MUTED); ask.textSize = 15f
+        ask.background = null
+        askBar.addView(ask, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val send = textView("➤", 18f, WHITE, true)
+        send.gravity = Gravity.CENTER
+        send.setPadding(dp(16), dp(10), dp(16), dp(10))
+        send.background = gradient(22)
+        send.setOnClickListener {
+            val q = ask.text.toString().trim()
+            if (q.isNotEmpty()) { ask.setText(""); showScreen("chat"); handleUserInput(q) }
+        }
+        askBar.addView(send)
+        col.addView(askBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        val cards = LinearLayout(this)
+        cards.orientation = LinearLayout.HORIZONTAL
+        cards.setPadding(0, dp(14), 0, dp(18))
+        for ((icon, name, sub2) in listOf(
+            Triple("💬", "Chat", "Get instant answers"),
+            Triple("🖼", "Create Image", "Photos into sketches"),
+            Triple("📄", "Write", "Notes, code, content"))) {
+            val card = textView("$icon\n$name\n$sub2", 12f, SOFT, true)
+            card.gravity = Gravity.CENTER
+            card.setPadding(dp(6), dp(16), dp(6), dp(16))
+            card.background = rounded(CARD, 20, STROKE, 1)
+            card.setOnClickListener { showScreen("chat") }
+            val clp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            clp.leftMargin = dp(4); clp.rightMargin = dp(4)
+            cards.addView(card, clp)
+        }
+        col.addView(cards)
 
         val chipsTitle = textView("Quick Actions", 13f, MUTED, true)
         chipsTitle.setPadding(0, 0, 0, dp(10))
@@ -1240,13 +1279,13 @@ class MainActivity : Activity() {
         nav.setBackgroundColor(0xFF0E1422.toInt())
         nav.setPadding(dp(6), dp(8), dp(6), dp(10))
 
-        val items = listOf("home" to "Home", "chat" to "Chat", "history" to "History", "settings" to "Settings")
+        val items = listOf("home" to "⌂\nHome", "chat" to "💬\nChat", "voice" to "●", "history" to "◷\nHistory", "settings" to "⚙\nSettings")
         for ((id, label) in items) {
-            val tv = textView(label, 12f, MUTED, true)
+            val tv = textView(label, if (id == "voice") 34f else 12f, if (id == "voice") 0xFF22D3EE.toInt() else MUTED, true)
             tv.gravity = Gravity.CENTER
             tv.setPadding(0, dp(8), 0, dp(8))
             tv.tag = id
-            tv.setOnClickListener { showScreen(id) }
+            tv.setOnClickListener { if (id == "voice") toggleLiveVoice() else showScreen(id) }
             nav.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         return nav
