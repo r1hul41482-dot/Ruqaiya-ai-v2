@@ -1326,7 +1326,7 @@ class MainActivity : Activity() {
                 addAiMessage(local)
                 if (prefs.getBoolean("voice_auto", false)) speak(local)
             } else {
-                val brain = DevilBrain.immediate(prefs, t)
+                val brain = DevilBrain.moodReply(prefs, t) ?: DevilBrain.immediate(prefs, t)
                 if (brain != null) addAiMessage(brain)
                 else sendToApi(DevilBrain.context(prefs, t))
             }

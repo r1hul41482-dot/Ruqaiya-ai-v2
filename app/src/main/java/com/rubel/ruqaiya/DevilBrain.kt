@@ -29,7 +29,38 @@ object DevilBrain {
    "Khusi"->"Boss er khusi dekhe amaro khusi lagtase. Bolo, ekhon ki korbo?"
    "Care"->"Boss ami to tomar pashei achi sobsomoy. Bolo ki lagbe?"
    else->null } }
+
+ fun moodReply(p:SharedPreferences,raw:String):String?{
+  val l=raw.lowercase().trim()
+  val moods=listOf("friendly","teacher","care","playful","strict","calm","funny","motivator","listener","boss mode")
+  if(l=="mood"||l=="mood list") return "Boss amar 10 mood: "+moods.joinToString(", ")+". Likho: mood teacher"
+  for(m in moods) if(l=="mood $m"||l=="$m mood"){
+   p.edit().putString("ruqaiya_mood",m).apply()
+   return when(m){
+    "teacher"->"Ok boss, teacher mood on. Ami ekhon bujhiye bujhiye shikhbo, vul hole dhoriye dibo."
+    "care"->"Care mood on boss. Tumi klanto thakle ami age tomar khobor nibo, tarpor kaj."
+    "playful"->"Playful mood on! Ekhon moja kore kotha bolbo boss, ready to?"
+    "strict"->"Strict mood on. Faki cholbe na boss, kaj sesh korei chharbo."
+    "calm"->"Calm mood on boss. Aste dhire, shanto vabe sob bujhbo."
+    "funny"->"Funny mood on boss, haste haste pet betha hobe kintu kaj o hobe."
+    "motivator"->"Motivator mood on! Tumi parba boss, ami push dite thakbo."
+    "listener"->"Listener mood on boss. Ami kom bolbo, tomar kotha mon diye shunbo."
+    "boss mode"->"Boss Mode on! Plan, kaj, result. Bolo first target ki?"
+    else->"Friendly mood on boss. Bondhur moto adda ar kaj, dutoi hobe." } }
+  return null }
+ fun moodStyle(p:SharedPreferences):String{
+  return when(p.getString("ruqaiya_mood","friendly")){
+   "teacher"->"Teacher er moto step by step bujhiye bolo, seshe choto prosno koro bujhlo kina."
+   "care"->"Khub jotno kore bolo, boss er sorir/mon er khobor nao."
+   "playful"->"Moja kore, halka teasing diye bolo, kintu kaj thik rakho."
+   "strict"->"Strict vabe bolo, faki dhoro, clear order dao."
+   "calm"->"Shanto, norom vabe bolo."
+   "funny"->"Hasir chole bolo, choto joke dao."
+   "motivator"->"Utsaho diye bolo, boss parbe ei biswas dao."
+   "listener"->"Kom bolo, age boss er kotha shuno, prosno koro."
+   "boss mode"->"Plan ar action e bolo, lomba kotha na."
+   else->"Bondhur moto sohoj Banglish e bolo." } }
  fun context(p:SharedPreferences,raw:String):String{
   val f=feeling(raw).takeIf{it!="Normal"}?:p.getString("last_feeling","Normal")
-  return "[Ruqaiya brain: Boss feeling ekhon $f. Banglish e kotha bolo, boss bole dako, ager kotha mone rekhe choto jotno kore uttor dao, kaj chaile kivabe korba bolo. Robot er moto lomba lecture dio na.]\n"+raw }
+  return "[Ruqaiya brain: Boss feeling ekhon $f. Amar mood "+p.getString("ruqaiya_mood","friendly")+". "+moodStyle(p)+" Nijer feeling o dekhao jemon: amar ekhon valo lagtase / amar chinta hocche.  Banglish e kotha bolo, boss bole dako, ager kotha mone rekhe choto jotno kore uttor dao, kaj chaile kivabe korba bolo. Robot er moto lomba lecture dio na.]\n"+raw }
 }
