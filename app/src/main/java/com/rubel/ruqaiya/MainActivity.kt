@@ -1254,6 +1254,7 @@ class MainActivity : Activity() {
     private fun runLocalCommand(raw: String): String? {
         var lower = raw.lowercase(Locale.ROOT)
         lower = Brain.normalize(lower)
+        Memory.handle(prefs, raw, lower)?.let { return it }
         val bnMap = mapOf(
             "ওপেন" to "open", "খোলো" to "kholo", "খুলো" to "kholo", "খোল" to "kholo",
             "চালু" to "open", "ওপেন" to "open", "খোলো" to "kholo", "খুলো" to "kholo", "হোয়াটসঅ্যাপ" to "whatsapp", "হোয়াটস অ্যাপ" to "whatsapp",
