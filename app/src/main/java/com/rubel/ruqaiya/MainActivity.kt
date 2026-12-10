@@ -57,12 +57,12 @@ import java.util.Locale
 class MainActivity : Activity() {
 
     // ---------- palette ----------
-    private val BG = 0xFF0B0F1A.toInt()
-    private val CARD = 0xFF1A2233.toInt()
-    private val STROKE = 0xFF2A3550.toInt()
+    private val BG = 0xFF07030F.toInt()
+    private val CARD = 0xFF150A24.toInt()
+    private val STROKE: Int get() = DevilBrain.accent(prefs)
     private val PURPLE = 0xFF7C3AED.toInt()
     private val PINK = 0xFFEC4899.toInt()
-    private val CYAN = 0xFF22D3EE.toInt()
+    private val CYAN: Int get() = DevilBrain.accent(prefs)
     private val WHITE = 0xFFFFFFFF.toInt()
     private val SOFT = 0xFFE6EDF7.toInt()
     private val MUTED = 0xFF8A94A6.toInt()
@@ -305,13 +305,13 @@ class MainActivity : Activity() {
         try {
             val tv = TextView(this)
             tv.text = msg
-            tv.setTextColor(0xFFDFF6FF.toInt())
+            tv.setTextColor(0xFFF3E8FF.toInt())
             tv.textSize = 14f
             tv.setPadding(dp(18), dp(12), dp(18), dp(12))
             val bg = GradientDrawable()
             bg.setColor(0xE6051226.toInt())
             bg.cornerRadius = dp(24).toFloat()
-            bg.setStroke(dp(2), 0xFF00CFFF.toInt())
+            bg.setStroke(dp(2), 0xFFC084FC.toInt())
             tv.background = bg
             val toast = Toast(this)
             toast.view = tv
@@ -462,7 +462,7 @@ class MainActivity : Activity() {
         lp.topMargin = dp(10)
         orbWrap.layoutParams = lp
 
-        val glow = GlowView(this, 0xFFFF1E3C.toInt(), 0xFF7A0014.toInt())
+        val glow = GlowView(this, CYAN, 0xFF12041F.toInt())
         orbWrap.addView(glow, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
@@ -495,7 +495,7 @@ class MainActivity : Activity() {
         sub.gravity = Gravity.CENTER
         sub.setPadding(0, 0, 0, dp(10))
         col.addView(sub)
-        val status = textView("Tap to Talk", 13f, 0xFFFF4D6D.toInt(), true)
+        val status = textView("Tap to Talk", 13f, 0xFFC084FC.toInt(), true)
         status.gravity = Gravity.CENTER
         status.setPadding(0, dp(2), 0, dp(14))
         col.addView(status)
@@ -952,7 +952,7 @@ class MainActivity : Activity() {
 
                 val btn = textView("ON", 11f, CYAN, true)
                 btn.setPadding(dp(10), dp(4), dp(10), dp(4))
-                btn.background = rounded(0xFF101828.toInt(), 12, CYAN, 1)
+                btn.background = rounded(0xFF150A24.toInt(), 12, CYAN, 1)
                 btn.setOnClickListener {
                     try {
                         if (item.runtime) requestPerm(item.perm)
@@ -1276,12 +1276,12 @@ class MainActivity : Activity() {
     private fun buildNav(): LinearLayout {
         val nav = LinearLayout(this)
         nav.orientation = LinearLayout.HORIZONTAL
-        nav.setBackgroundColor(0xFF0E1422.toInt())
+        nav.setBackgroundColor(0xFF0D0618.toInt())
         nav.setPadding(dp(6), dp(8), dp(6), dp(10))
 
         val items = listOf("home" to "⌂\nHome", "chat" to "💬\nChat", "voice" to "●", "history" to "◷\nHistory", "settings" to "⚙\nSettings")
         for ((id, label) in items) {
-            val tv = textView(label, if (id == "voice") 34f else 12f, if (id == "voice") 0xFF22D3EE.toInt() else MUTED, true)
+            val tv = textView(label, if (id == "voice") 34f else 12f, if (id == "voice") CYAN else MUTED, true)
             tv.gravity = Gravity.CENTER
             tv.setPadding(0, dp(8), 0, dp(8))
             tv.tag = id
@@ -1301,7 +1301,7 @@ class MainActivity : Activity() {
             for (i in 0 until navBar.childCount) {
                 val v = navBar.getChildAt(i) as TextView
                 val active = v.tag == id
-                v.setTextColor(if (active) WHITE else MUTED)
+                v.setTextColor(if (active) CYAN else MUTED)
                 v.background = if (active) rounded(CARD, 14) else null
             }
             if (id == "history") {
@@ -1326,7 +1326,7 @@ class MainActivity : Activity() {
                 addAiMessage(local)
                 if (prefs.getBoolean("voice_auto", false)) speak(local)
             } else {
-                val brain = DevilBrain.moodReply(prefs, t) ?: DevilBrain.emotion(prefs, t) ?: DevilBrain.immediate(prefs, t)
+                val brain = DevilBrain.themeReply(prefs, t) ?: DevilBrain.moodReply(prefs, t) ?: DevilBrain.emotion(prefs, t) ?: DevilBrain.immediate(prefs, t)
                 if (brain != null) addAiMessage(brain)
                 else sendToApi(DevilBrain.context(prefs, t))
             }
@@ -2157,7 +2157,7 @@ class MainActivity : Activity() {
                 paint.style = Paint.Style.FILL
 
                 // solid inner disc
-                paint.color = if (running) 0xFFB01E5A.toInt() else 0xFF3A1B4A.toInt()
+                paint.color = if (running) 0xFF7C3AED.toInt() else 0xFF2E1065.toInt()
                 canvas.drawCircle(cx, cy, base * 0.52f, paint)
             } catch (_: Exception) {}
         }

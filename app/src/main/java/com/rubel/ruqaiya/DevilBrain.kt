@@ -30,6 +30,17 @@ object DevilBrain {
    "Care"->"Boss ami to tomar pashei achi sobsomoy. Bolo ki lagbe?"
    else->null } }
 
+
+ val THEMES=mapOf("purple" to 0xFFA855F7,"blue" to 0xFF2563EB,"red" to 0xFFFF1E3C,
+  "green" to 0xFF00E676,"pink" to 0xFFFF2E9A,"cyan" to 0xFF00E5FF,"gold" to 0xFFFFB300)
+ fun themeReply(p:SharedPreferences,raw:String):String?{
+  val l=raw.lowercase().trim()
+  if(l=="theme"||l=="theme list") return "Boss 7 neon theme: "+THEMES.keys.joinToString(", ")+". Likho: theme blue"
+  for((n,c) in THEMES) if(l=="theme $n"||l=="$n theme"){
+   p.edit().putString("ruqaiya_theme",n).apply()
+   return "Boss $n neon theme on! App ta ekbar bondho kore abar khulo, pura UI $n hoye jabe."}
+  return null }
+ fun accent(p:SharedPreferences):Int=(THEMES[p.getString("ruqaiya_theme","purple")]?:0xFFA855F7).toInt()
  fun moodReply(p:SharedPreferences,raw:String):String?{
   val l=raw.lowercase().trim()
   val moods=listOf("friendly","teacher","care","playful","strict","calm","funny","motivator","listener","boss mode")
