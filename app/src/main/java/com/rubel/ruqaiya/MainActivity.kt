@@ -1319,6 +1319,37 @@ class MainActivity : Activity() {
                 lower == "back" -> doAccessibility("back")
                 lower == "home" -> doAccessibility("home")
                 lower == "recent" || lower == "recent apps" -> doAccessibility("recent")
+                // PLANNER: whatsapp e maa ke bolo ami aschi
+                Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao)\\s+(.+)").find(lower) != null -> {
+                    val m = Regex("(?:whatsapp e\\s+)?(.+?)\\s+ke\\s+(?:bolo|message dao|likhe dao)\\s+(.+)").find(lower)!!
+                    val person = m.groupValues[1].trim()
+                    var msg = m.groupValues[2].trim()
+                    val doSend = msg.contains("pathiye dao") || msg.contains("send koro")
+                    msg = msg.replace("pathiye dao","").replace("send koro","").trim()
+                    val svc = ControlService.instance
+                    if (svc == null) "Accessibility off ache boss, plan cholbe na."
+                    else {
+                        Thread {
+                            ui.post { openApp("whatsapp") }
+                            Thread.sleep(2800)
+                            var ok = svc.tapText(person)
+                            if (!ok) { Thread.sleep(1500); ok = svc.tapText(person) }
+                            if (!ok) { ui.post { speak(person + " ke WhatsApp e khuje pelam na boss.") }; return@Thread }
+                            Thread.sleep(1600)
+                            val typed = svc.typeText(msg)
+                            if (!typed) { ui.post { speak("Chat khulse kintu likhte parlam na boss.") }; return@Thread }
+                            if (doSend) {
+                                Thread.sleep(900)
+                                val sent = svc.tapText("Send") || svc.tapText("send")
+                                ui.post { speak(if (sent) person + " ke pathiye dilam boss: " + msg
+                                    else "Likhechi boss, Send button khuje pelam na.") }
+                            } else {
+                                ui.post { speak(person + " ke likhe dilam boss: " + msg + ". Send chap dao.") }
+                            }
+                        }.start()
+                        "Plan sajalam boss: WhatsApp khulbo, " + person + " ke tap, likhbo: " + msg
+                    }
+                }
                 lower.contains("screen e ki") || lower.contains("screen poro") -> {
                     val svc = ControlService.instance
                     if (svc == null) "Accessibility off ache boss."
