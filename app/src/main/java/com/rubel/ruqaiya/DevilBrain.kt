@@ -40,7 +40,7 @@ object DevilBrain {
    p.edit().putString("ruqaiya_theme",n).apply()
    return "Boss $n neon theme on! App ta ekbar bondho kore abar khulo, pura UI $n hoye jabe."}
   return null }
- fun accent(p:SharedPreferences):Int=(THEMES[p.getString("ruqaiya_theme","purple")]?:0xFFA855F7).toInt()
+ fun accent(p:SharedPreferences):Int=0xFFA855F7.toInt()
 
  fun dark(p:SharedPreferences,level:Int):Int{
   val a=accent(p); val r=(a shr 16 and 255);val g=(a shr 8 and 255);val b=(a and 255)

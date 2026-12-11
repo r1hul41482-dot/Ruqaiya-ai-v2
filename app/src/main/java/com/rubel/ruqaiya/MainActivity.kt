@@ -1167,7 +1167,7 @@ class MainActivity : Activity() {
             tv.setPadding(0,if(id=="voice")dp(10) else dp(8),0,if(id=="voice")dp(10) else dp(8))
             if(id=="voice") tv.background=gradient(30)
             tv.setOnClickListener{if(id=="voice")toggleLiveVoice() else showScreen(id)}
-            val lp=if(id=="voice") LinearLayout.LayoutParams(dp(72),dp(56)) else LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)
+            val lp=if(id=="voice") LinearLayout.LayoutParams(dp(56),dp(56)) else LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)
             if(id=="voice"){lp.leftMargin=dp(10);lp.rightMargin=dp(10)}
             nav.addView(tv,lp)
         }
@@ -1972,7 +1972,7 @@ class MainActivity : Activity() {
         override fun onDraw(canvas: Canvas){try{
             val cx=width/2f; val cy=height/2f; val r=minOf(width,height)/2f; val gold=0xFFF5C86B.toInt()
             paint.style=Paint.Style.FILL
-            paint.shader=RadialGradient(cx,cy,r,intArrayOf(glow,core,Color.TRANSPARENT),floatArrayOf(0f,0.30f,1f),Shader.TileMode.CLAMP)
+            paint.shader=RadialGradient(cx,cy,r,intArrayOf(glow,0x55A855F7,Color.TRANSPARENT),floatArrayOf(0f,0.35f,0.75f),Shader.TileMode.CLAMP)
             canvas.drawCircle(cx,cy,r,paint); paint.shader=null
             paint.style=Paint.Style.STROKE
             val rings=listOf(Triple(0.96f,2f,1f),Triple(0.86f,5f,-1.6f),Triple(0.74f,1.5f,2.2f))
