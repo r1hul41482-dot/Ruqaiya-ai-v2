@@ -427,34 +427,28 @@ class MainActivity : Activity() {
     // ================= home =================
 
 
+
     private fun buildHome(): View {
-        val scroll=ScrollView(this); scroll.setBackgroundColor(BG)
+        val root=FrameLayout(this); root.setBackgroundColor(Color.BLACK)
+        val img=ImageView(this); img.scaleType=ImageView.ScaleType.FIT_XY
+        try{val bmp=android.graphics.BitmapFactory.decodeResource(resources,R.drawable.home_bg)
+            img.setImageBitmap(android.graphics.Bitmap.createBitmap(bmp,0,0,bmp.width,(bmp.height*0.88f).toInt()))}catch(_:Exception){}
+        root.addView(img,FrameLayout.LayoutParams(-1,-1))
         val col=LinearLayout(this); col.orientation=LinearLayout.VERTICAL
-        col.gravity=Gravity.CENTER_HORIZONTAL; col.setPadding(dp(20),dp(16),dp(20),dp(24))
-        scroll.addView(col)
-        val greet=textView("Assalamu alaikum, Boss",26f,WHITE,true); greet.gravity=Gravity.CENTER; col.addView(greet)
-        val sub=textView("Boss asche, darbar boslo",14f,0xFFF5C86B.toInt(),true); sub.gravity=Gravity.CENTER; sub.setPadding(0,dp(2),0,dp(6))
-        val orbWrap=FrameLayout(this); val lp=LinearLayout.LayoutParams(dp(320),dp(320)); orbWrap.layoutParams=lp
-        orbWrap.addView(GlowView(this,CYAN,0xFF12041F.toInt()),FrameLayout.LayoutParams(-1,-1))
-        try{val a=ValueAnimator.ofFloat(1f,1.05f,1f);a.duration=2400;a.repeatCount=ValueAnimator.INFINITE
-        a.addUpdateListener{val v=it.animatedValue as Float;orbWrap.scaleX=v;orbWrap.scaleY=v};a.start()}catch(_:Exception){}
-        orbWrap.setOnClickListener{startVoice()}; col.addView(orbWrap); col.addView(sub)
-        val data=listOf(
-            Triple("📜","Hukum Dao","hukum dao"),Triple("📞","Phone Chalao","whatsapp kholo"),
-            Triple("</>","Code Likho","code likho"),Triple("🛡","Guard On","guard on koro"))
-        for(row in 0..1){
-            val r=LinearLayout(this); r.orientation=LinearLayout.HORIZONTAL; r.setPadding(0,dp(12),0,0)
-            for(c in 0..1){val d=data[row*2+c]
-                val card=textView(d.first+10.toChar()+d.second,16f,0xFFF5C86B.toInt(),true); card.gravity=Gravity.CENTER
-                card.setPadding(dp(8),dp(26),dp(8),dp(26)); card.background=rounded(CARD,14,0xFFF5C86B.toInt(),1)
-                card.setOnClickListener{showScreen("chat");handleUserInput(d.third)}
-                val clp=LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)
-                clp.leftMargin=dp(5); clp.rightMargin=dp(5); r.addView(card,clp)}
-            col.addView(r,LinearLayout.LayoutParams(-1,ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        val hint=textView("Crystal e tap = voice  •  theme purple bollei beguni hobe",11f,MUTED)
-        hint.gravity=Gravity.CENTER; hint.setPadding(0,dp(18),0,0); col.addView(hint)
-        return scroll
+        fun zone(w:Float,act:()->Unit):View{val v=View(this);v.setOnClickListener{act()}
+            v.layoutParams=LinearLayout.LayoutParams(-1,0,w);return v}
+        col.addView(zone(0.30f){})
+        col.addView(zone(0.34f){startVoice()})
+        val cmds=listOf("hukum dao","whatsapp kholo","code likho","guard on koro")
+        for(row in 0..1){val r=LinearLayout(this);r.orientation=LinearLayout.HORIZONTAL
+            r.layoutParams=LinearLayout.LayoutParams(-1,0,0.11f)
+            for(c in 0..1){val cmd=cmds[row*2+c];val v=View(this)
+                v.setOnClickListener{showScreen("chat");handleUserInput(cmd)}
+                v.layoutParams=LinearLayout.LayoutParams(0,-1,1f);r.addView(v)}
+            col.addView(r)}
+        col.addView(zone(0.14f){})
+        root.addView(col,FrameLayout.LayoutParams(-1,-1))
+        return root
     }
 
 
