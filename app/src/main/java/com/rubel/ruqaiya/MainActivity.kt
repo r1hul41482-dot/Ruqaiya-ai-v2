@@ -585,7 +585,7 @@ class MainActivity : Activity() {
         val col = LinearLayout(this)
         col.orientation = LinearLayout.VERTICAL
 
-        val who = textView(if (isUser) "Boss" else "◉ Ruqaiya", 11f, CYAN, true)
+        val who = textView(if (isUser) "◆ BOSS" else "◉ RUQAIYA", 10f, Color.parseColor("#E8C476"), true)
         who.setPadding(dp(6),0,dp(6),dp(2)); col.addView(who)
         val bubble = TextView(this)
         bubble.text = text
@@ -593,7 +593,7 @@ class MainActivity : Activity() {
         bubble.textSize = 15f
         bubble.setLineSpacing(dp(2).toFloat(), 1f)
         bubble.setPadding(dp(14), dp(10), dp(14), dp(10))
-        bubble.background = if (isUser) gradient(18) else rounded(CARD, 18, CYAN, 1)
+        bubble.background = if (isUser) rounded(Color.argb(70,124,58,237), 6, Color.parseColor("#9D6BFF"), 1) else rounded(Color.argb(45,232,196,118), 6, Color.parseColor("#8A6D2F"), 1)
         bubble.maxWidth = (resources.displayMetrics.widthPixels * 0.78f).toInt()
         col.addView(bubble)
 
