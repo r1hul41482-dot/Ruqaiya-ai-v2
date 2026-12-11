@@ -453,8 +453,7 @@ class MainActivity : Activity() {
         for(row in 0..1){
             val r=LinearLayout(this); r.orientation=LinearLayout.HORIZONTAL; r.setPadding(0,dp(12),0,0)
             for(c in 0..1){val d=data[row*2+c]
-                val card=textView(d.first+"
-"+d.second,16f,SOFT,true); card.gravity=Gravity.CENTER
+                val card=textView(d.first+"\n"+d.second,16f,SOFT,true); card.gravity=Gravity.CENTER
                 card.setPadding(dp(8),dp(26),dp(8),dp(26)); card.background=rounded(CARD,22,STROKE,1)
                 card.setOnClickListener{showScreen("chat");handleUserInput(d.third)}
                 val clp=LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)
@@ -1169,10 +1168,7 @@ class MainActivity : Activity() {
     private fun buildNav(): LinearLayout {
         val nav=LinearLayout(this); nav.orientation=LinearLayout.HORIZONTAL
         nav.setBackgroundColor(CARD); nav.setPadding(dp(10),dp(8),dp(10),dp(10)); nav.gravity=Gravity.CENTER_VERTICAL
-        val items=listOf("home" to "⌂
-Home","history" to "✦
-Discover","voice" to "◈","settings" to "⚙
-Settings")
+        val items=listOf("home" to "⌂\nHome","history" to "✦\nDiscover","voice" to "◈","settings" to "⚙\nSettings")
         for((id,label) in items){
             val tv=textView(label,if(id=="voice")30f else 12f,if(id=="voice")0xFFF5C86B.toInt() else MUTED,true)
             tv.gravity=Gravity.CENTER; tv.tag=id
