@@ -433,20 +433,20 @@ class MainActivity : Activity() {
         col.gravity=Gravity.CENTER_HORIZONTAL; col.setPadding(dp(20),dp(16),dp(20),dp(24))
         scroll.addView(col)
         val greet=textView("Assalamu alaikum, Boss",26f,WHITE,true); greet.gravity=Gravity.CENTER; col.addView(greet)
-        val sub=textView("Boss asche, darbar boslo",14f,0xFFF5C86B.toInt(),true); sub.gravity=Gravity.CENTER; sub.setPadding(0,dp(4),0,dp(6)); col.addView(sub)
+        val sub=textView("Boss asche, darbar boslo",14f,0xFFF5C86B.toInt(),true); sub.gravity=Gravity.CENTER; sub.setPadding(0,dp(2),0,dp(6))
         val orbWrap=FrameLayout(this); val lp=LinearLayout.LayoutParams(dp(320),dp(320)); orbWrap.layoutParams=lp
         orbWrap.addView(GlowView(this,CYAN,0xFF12041F.toInt()),FrameLayout.LayoutParams(-1,-1))
         try{val a=ValueAnimator.ofFloat(1f,1.05f,1f);a.duration=2400;a.repeatCount=ValueAnimator.INFINITE
         a.addUpdateListener{val v=it.animatedValue as Float;orbWrap.scaleX=v;orbWrap.scaleY=v};a.start()}catch(_:Exception){}
-        orbWrap.setOnClickListener{startVoice()}; col.addView(orbWrap)
+        orbWrap.setOnClickListener{startVoice()}; col.addView(orbWrap); col.addView(sub)
         val data=listOf(
             Triple("📜","Hukum Dao","hukum dao"),Triple("📞","Phone Chalao","whatsapp kholo"),
             Triple("</>","Code Likho","code likho"),Triple("🛡","Guard On","guard on koro"))
         for(row in 0..1){
             val r=LinearLayout(this); r.orientation=LinearLayout.HORIZONTAL; r.setPadding(0,dp(12),0,0)
             for(c in 0..1){val d=data[row*2+c]
-                val card=textView(d.first+10.toChar()+d.second,16f,SOFT,true); card.gravity=Gravity.CENTER
-                card.setPadding(dp(8),dp(26),dp(8),dp(26)); card.background=rounded(CARD,22,0xFFF5C86B.toInt(),1)
+                val card=textView(d.first+10.toChar()+d.second,16f,0xFFF5C86B.toInt(),true); card.gravity=Gravity.CENTER
+                card.setPadding(dp(8),dp(26),dp(8),dp(26)); card.background=rounded(CARD,14,0xFFF5C86B.toInt(),1)
                 card.setOnClickListener{showScreen("chat");handleUserInput(d.third)}
                 val clp=LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f)
                 clp.leftMargin=dp(5); clp.rightMargin=dp(5); r.addView(card,clp)}
@@ -1160,7 +1160,7 @@ class MainActivity : Activity() {
     private fun buildNav(): LinearLayout {
         val nav=LinearLayout(this); nav.orientation=LinearLayout.HORIZONTAL
         nav.setBackgroundColor(CARD); nav.setPadding(dp(10),dp(8),dp(10),dp(10)); nav.gravity=Gravity.CENTER_VERTICAL
-        val items=listOf("home" to "⌂\nHome","history" to "✦\nDiscover","voice" to "◈","settings" to "⚙\nSettings")
+        val items=listOf("home" to "⌂\nHome","history" to "✦\nDiscover","voice" to "◈","chat" to "✦\nChat","settings" to "⚙\nSettings")
         for((id,label) in items){
             val tv=textView(label,if(id=="voice")30f else 12f,if(id=="voice")0xFFF5C86B.toInt() else MUTED,true)
             tv.gravity=Gravity.CENTER; tv.tag=id
@@ -1993,6 +1993,13 @@ class MainActivity : Activity() {
             paint.style=Paint.Style.FILL; paint.alpha=45
             paint.shader=android.graphics.LinearGradient(cx-s2,cy-s2,cx+s2,cy+s2,intArrayOf(core,Color.TRANSPARENT,gold),floatArrayOf(0f,0.55f,1f),Shader.TileMode.CLAMP)
             canvas.drawPath(path,paint); paint.shader=null; paint.alpha=255
+            val cen=cx to cy+s2*0.1f
+            val rim=listOf(cx-s2*0.42f to cy-s2*0.85f,cx+s2*0.42f to cy-s2*0.85f,cx+s2*0.95f to cy,cx to cy+s2*0.95f,cx-s2*0.95f to cy)
+            for(i in rim.indices){val a=rim[i];val b=rim[(i+1)%rim.size]
+                val tri=android.graphics.Path(); tri.moveTo(cen.first,cen.second); tri.lineTo(a.first,a.second); tri.lineTo(b.first,b.second); tri.close()
+                paint.style=Paint.Style.FILL; paint.alpha=if(i%2==0)70 else 35
+                paint.color=if(i%2==0)core else gold; canvas.drawPath(tri,paint)}
+            paint.alpha=255
             paint.style=Paint.Style.STROKE; paint.strokeWidth=3f; paint.color=gold; canvas.drawPath(path,paint)
             paint.strokeWidth=1.5f; paint.color=core
             val pts=listOf(cx to cy-s2*0.35f,cx-s2*0.42f to cy-s2*0.85f,cx+s2*0.42f to cy-s2*0.85f,cx-s2*0.95f to cy,cx+s2*0.95f to cy,cx to cy+s2*0.95f,cx to cy+s2*0.1f)
